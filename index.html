@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jogo das Garrafas Coloridas</title>
-<meta name="claude:search" content="Jogo das Garrafas Coloridas: jogo educativo de descobrir uma senha de cores, no estilo Mastermind, em que o jogador escolhe quantas posições, quantas cores e quantas tentativas quer. Cada tentativa recebe uma análise: cor certa no lugar certo, cor certa no lugar errado ou cor que não está na senha. Mostra também quantas senhas são possíveis, com a conta de arranjos de análise combinatória. Tabuleiro cinza-escuro com pinos coloridos.">
+<meta name="claude:search" content="Jogo das Garrafas Coloridas: jogo educativo de descobrir uma senha de cores, no estilo Mastermind, com níveis Fácil e Médio grátis e uma versão completa paga que libera níveis difíceis e regras personalizadas. Cada tentativa recebe uma análise: cor certa no lugar certo, cor certa no lugar errado ou cor que não está na senha. Mostra também quantas senhas são possíveis, com a conta de arranjos de análise combinatória. Tabuleiro cinza-escuro com pinos coloridos.">
 <meta name="description" content="Descubra a ordem secreta das cores no menor número de tentativas. Jogo educativo de lógica e análise combinatória.">
 <meta name="theme-color" content="#3a3e46">
 <link rel="manifest" href="manifest.webmanifest">
@@ -53,18 +53,42 @@ header p{margin:6px 0 0;color:var(--mut);max-width:70ch}
 .combo span{font-size:15px}
 .combo .cmp{font-size:14px;opacity:.85}
 .start{margin-top:12px;min-height:44px;padding:0 20px;border:0;border-radius:12px;background:#1b1d22;color:#fff;font-weight:800;cursor:pointer}
+.presets button.pago::after{content:"";display:inline-block;width:12px;height:14px;margin-left:7px;vertical-align:-1px;background:currentColor;opacity:.7;-webkit-mask:var(--cad) center/contain no-repeat;mask:var(--cad) center/contain no-repeat}
+:root{--cad:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 14'%3E%3Cpath d='M3 6V4a3 3 0 0 1 6 0v2h1a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm1.5 0h3V4a1.5 1.5 0 0 0-3 0z'/%3E%3C/svg%3E")}
+.trava{position:relative}
+.trava.on .fields,.trava.on .start{opacity:.45;pointer-events:none}
+.oferta{margin-top:14px;border:2px solid #1e63d6;border-radius:16px;padding:14px 16px;display:grid;gap:8px}
+.oferta b{font-family:"Baloo 2",Nunito,sans-serif;font-size:22px;line-height:1.1}
+.oferta p{margin:0;font-size:15px;color:var(--mut)}
+.oferta .acoes{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.comprar{min-height:46px;padding:0 20px;border:0;border-radius:12px;background:#1e63d6;color:#fff;font-weight:800;font-size:17px;cursor:pointer}
+.restaurar{min-height:44px;padding:0 12px;border:0;background:none;color:var(--ink);text-decoration:underline;font-weight:600;cursor:pointer}
+#ofertaMsg{color:var(--ink);font-weight:700}
+#ofertaMsg:empty{display:none}
+.oferta.pulsa{animation:pulsa .9s ease 2}
+@keyframes pulsa{50%{box-shadow:0 0 0 6px rgba(30,99,214,.35)}}
+.ativa{margin-top:12px;font-size:14px;font-weight:700;color:var(--mut)}
 </style>
 <section class="wrap cfg" aria-label="Configuração do jogo">
   <div>
     <div class="presets" id="presets"></div>
+    <div class="trava" id="trava">
     <div class="fields">
       <label>Posições na senha<select id="fPos"></select></label>
       <label>Cores disponíveis<select id="fCor"></select></label>
       <label>Tentativas<select id="fTen"></select></label>
-      <label>Análise<select id="fModo"><option value="posicao">Por posição (como o original)</option><option value="contagem">Só contagem (mais difícil)</option></select></label>
+      <label>Análise<select id="fModo"><option value="posicao">Por posição (mais fácil)</option><option value="contagem">Só contagem (mais difícil)</option></select></label>
       <label class="chk"><input type="checkbox" id="fRep"> Permitir cores repetidas</label>
     </div>
     <button class="start" id="aplicar">Começar novo jogo com estas regras</button>
+    </div>
+    <div class="oferta" id="oferta" hidden>
+      <b>Versão completa</b>
+      <p>Libera os níveis Difícil, Mestre e Insano e as regras personalizadas: até 8 posições, 12 cores e 15 tentativas, com ou sem cores repetidas. Pagamento único, sem assinatura.</p>
+      <div class="acoes"><button class="comprar" id="comprar">Desbloquear por R$ 15,00</button><button class="restaurar" id="restaurar">Restaurar compra</button></div>
+      <p id="ofertaMsg" aria-live="polite"></p>
+    </div>
+    <p class="ativa" id="ativa" hidden>Versão completa ativada. Obrigado!</p>
   </div>
   <div class="combo" aria-live="polite">
     <small>Senhas possíveis</small>
@@ -154,15 +178,26 @@ const CORES=[
  ['Laranja','#fb8c00'],['Roxo','#8e44ad'],['Rosa','#f48fb1'],['Ciano','#26c6da'],
  ['Marrom','#8d5524'],['Branco','#f5f5f5'],['Lima','#b6e33a'],['Cinza','#9e9e9e']];
 const PRESETS=[
- {n:'Original',pos:4,cor:6,ten:10,rep:false,modo:'posicao'},
- {n:'Médio',pos:5,cor:8,ten:10,rep:false,modo:'posicao'},
+ {n:'Fácil',pos:4,cor:6,ten:10,rep:false,modo:'posicao',gratis:true},
+ {n:'Médio',pos:5,cor:8,ten:10,rep:false,modo:'posicao',gratis:true},
  {n:'Difícil',pos:6,cor:10,ten:12,rep:true,modo:'posicao'},
  {n:'Mestre',pos:6,cor:10,ten:12,rep:true,modo:'contagem'},
  {n:'Insano',pos:8,cor:12,ten:15,rep:true,modo:'contagem'}];
 const $=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString('pt-BR');
-let cfg={...PRESETS[0]};
+// ===== Versão completa (compra pela Google Play) =====
+// SERVIDOR: endereço do servidor de compras (Cloudflare Worker). Preencha depois de criá-lo,
+// por exemplo: 'https://garrafas-compras.seu-usuario.workers.dev'
+const SERVIDOR='';
+const SKU='versao_completa';
+const CHAVES=['pos','cor','ten','rep','modo'];
+const igual=(a,b)=>CHAVES.every(k=>a[k]===b[k]);
+const ehGratis=c=>PRESETS.some(p=>p.gratis&&igual(p,c));
+let completa=false,loja=null;
+try{completa=localStorage.getItem('garrafasCompleta')==='1'}catch(e){}
+let cfg={n:'',...PRESETS[0]};
 try{const s=JSON.parse(localStorage.getItem('garrafasCfg'));if(s&&s.pos)cfg=s}catch(e){}
+if(!completa&&!ehGratis(cfg))cfg={...PRESETS[0]};
 let secret=[],hist=[],cur=[],act=0,over=false;
 
 const opts=(el,a,b,v)=>{el.innerHTML='';for(let i=a;i<=b;i++)el.add(new Option(i,i));el.value=v};
@@ -175,16 +210,17 @@ function mostraCombo(){
   const c=lerForm(),t=total(c);
   $('cTotal').textContent=t?fmt(t):'—';
   if(!c.rep&&c.pos>c.cor){$('cConta').textContent='Sem repetição, precisa ter pelo menos tantas cores quanto posições.';$('cCmp').textContent='';$('aplicar').disabled=true;return}
-  $('aplicar').disabled=false;
+  $('aplicar').disabled=!completa;
   $('cConta').textContent=c.rep?`${c.cor} elevado a ${c.pos} (${Array(c.pos).fill(c.cor).join(' × ')}): arranjo com repetição`:`${Array.from({length:c.pos},(_,i)=>c.cor-i).join(' × ')}: arranjo de ${c.cor} cores tomadas ${c.pos} a ${c.pos}`;
-  const r=t/360;$('cCmp').textContent=r>1.05?`${r>=10?fmt(Math.round(r)):r.toLocaleString('pt-BR',{maximumFractionDigits:1})} vezes mais que o jogo original (360)`:'Mesmo tamanho do jogo original';
-  document.querySelectorAll('#presets button').forEach((b,i)=>{const p=PRESETS[i];b.setAttribute('aria-pressed',['pos','cor','ten','rep','modo'].every(k=>p[k]===c[k]))});
+  const r=t/360;$('cCmp').textContent=r>1.05?`${r>=10?fmt(Math.round(r)):r.toLocaleString('pt-BR',{maximumFractionDigits:1})} vezes mais que o nível Fácil (360)`:'Mesmo tamanho do nível Fácil';
+  document.querySelectorAll('#presets button').forEach((b,i)=>{const p=PRESETS[i];b.setAttribute('aria-pressed',igual(p,c));b.classList.toggle('pago',!p.gratis&&!completa)});
 }
 $('presets').innerHTML=PRESETS.map((p,i)=>`<button data-i="${i}" aria-pressed="false">${p.n}</button>`).join('');
 $('presets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRESETS[b.dataset.i];
+  if(!p.gratis&&!completa)return mostrarOferta(`O nível ${p.n} faz parte da versão completa.`);
   $('fPos').value=p.pos;$('fCor').value=p.cor;$('fTen').value=p.ten;$('fRep').checked=p.rep;$('fModo').value=p.modo;mostraCombo();aplicar()});
 ['fPos','fCor','fTen','fModo','fRep'].forEach(id=>$(id).addEventListener('change',mostraCombo));
-function aplicar(){const c=lerForm();if(!total(c))return;cfg=c;try{localStorage.setItem('garrafasCfg',JSON.stringify(cfg))}catch(e){}novo()}
+function aplicar(){const c=lerForm();if(!total(c))return;if(!completa&&!ehGratis(c))return mostrarOferta('As regras personalizadas fazem parte da versão completa.');cfg=c;try{localStorage.setItem('garrafasCfg',JSON.stringify(cfg))}catch(e){}novo()}
 $('aplicar').addEventListener('click',aplicar);
 
 function novo(){
@@ -272,7 +308,62 @@ addEventListener('keydown',e=>{
   else if(e.key==='ArrowLeft'){act=Math.max(0,act-1);renderSlots()}
 });
 let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(()=>{const p=pegSize(),r=$('rows').style;r.setProperty('--p',p+'px');r.setProperty('--g',gap(p)+'px');r.setProperty('--rg',rgap(p)+'px')},80)});ro.observe(document.body);
+function ofertaMsg(t){$('ofertaMsg').textContent=t}
+function mostrarOferta(t){ofertaMsg(t||'');const o=$('oferta');o.classList.remove('pulsa');void o.offsetWidth;o.classList.add('pulsa');o.scrollIntoView({behavior:'smooth',block:'center'})}
+function renderTrava(){
+  $('trava').classList.toggle('on',!completa);
+  ['fPos','fCor','fTen','fModo','fRep','aplicar'].forEach(id=>$(id).disabled=!completa);
+  $('oferta').hidden=completa;$('ativa').hidden=!completa;
+}
+function setCompleta(v){
+  completa=v;try{v?localStorage.setItem('garrafasCompleta','1'):localStorage.removeItem('garrafasCompleta')}catch(e){}
+  if(!v&&!ehGratis(cfg)){cfg={...PRESETS[0]};['fPos','fCor','fTen'].forEach((id,i)=>$(id).value=cfg[['pos','cor','ten'][i]]);$('fRep').checked=cfg.rep;$('fModo').value=cfg.modo;novo()}
+  renderTrava();mostraCombo();
+}
+// Pede ao servidor para conferir a compra na Google Play e confirmá-la (obrigatório em até 3 dias).
+// Devolve true (válida), false (pendente ou cancelada) ou null (sem conexão / servidor indisponível).
+async function confirmar(token){
+  if(!SERVIDOR){console.warn('SERVIDOR de compras não configurado');return null}
+  try{
+    const r=await fetch(SERVIDOR.replace(/\/$/,'')+'/confirmar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,sku:SKU})});
+    const j=await r.json();return j.ok===true?true:j.ok===false?false:null;
+  }catch(e){return null}
+}
+async function conferirCompras(avisar){
+  if(!loja){if(avisar)ofertaMsg('A versão completa é comprada dentro do app "Jogo das Garrafas Coloridas", baixado da Google Play.');return}
+  let lista;
+  try{lista=await loja.listPurchases()}catch(e){if(avisar)ofertaMsg('Não foi possível consultar a Google Play agora. Tente de novo.');return}
+  const c=lista.find(x=>x.itemId===SKU);
+  if(!c){setCompleta(false);if(avisar)ofertaMsg('Nenhuma compra da versão completa foi encontrada nesta conta Google.');return}
+  const ok=await confirmar(c.purchaseToken);
+  if(ok===false){setCompleta(false);if(avisar)ofertaMsg('A Google Play ainda não aprovou esse pagamento. Tente de novo mais tarde.');return}
+  setCompleta(true);if(avisar)ofertaMsg('');
+}
+async function comprar(){
+  if(!loja)return ofertaMsg('A versão completa é comprada dentro do app "Jogo das Garrafas Coloridas", baixado da Google Play.');
+  let resp;
+  try{
+    const req=new PaymentRequest([{supportedMethods:'https://play.google.com/billing',data:{sku:SKU}}],{total:{label:'Total',amount:{currency:'BRL',value:'15.00'}}});
+    resp=await req.show();
+  }catch(e){return ofertaMsg(e&&e.name==='AbortError'?'Compra cancelada.':'Não foi possível abrir a compra. Tente de novo.')}
+  ofertaMsg('Confirmando a compra…');
+  const ok=await confirmar(resp.details.purchaseToken);
+  if(ok===false){try{await resp.complete('fail')}catch(e){}return ofertaMsg('A Google Play ainda não aprovou o pagamento. Quando aprovar, toque em "Restaurar compra".')}
+  try{await resp.complete('success')}catch(e){}
+  setCompleta(true);ofertaMsg('');
+  if(ok===null)setTimeout(()=>conferirCompras(false),20000);
+}
+async function iniciarLoja(){
+  if(!('getDigitalGoodsService' in window))return;
+  try{loja=await window.getDigitalGoodsService('https://play.google.com/billing')}catch(e){loja=null;return}
+  try{const d=await loja.getDetails([SKU]);if(d&&d[0]){const p=d[0].price;$('comprar').textContent='Desbloquear por '+new Intl.NumberFormat('pt-BR',{style:'currency',currency:p.currency}).format(p.value)}}catch(e){}
+  await conferirCompras(false);
+}
+$('comprar').addEventListener('click',comprar);
+$('restaurar').addEventListener('click',()=>{ofertaMsg('Procurando sua compra…');conferirCompras(true)});
+renderTrava();
 mostraCombo();novo();
+iniciarLoja();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
