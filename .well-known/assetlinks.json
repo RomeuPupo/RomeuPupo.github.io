@@ -1,8 +1,11 @@
 [{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.romeupupo.garcoloridas",
-        "sha256_cert_fingerprints": ["D2:B5:1D:27:B5:0B:AC:43:B8:67:4B:A5:E2:2D:2B:33:53:B9:15:4E:7B:AB:F4:EB:A2:B5:5B:9A:70:46:DA:CE"]
-      }
-    }]
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.romeupupo.garcoloridas",
+    "sha256_cert_fingerprints": [
+      "D2:B5:1D:27:B5:0B:AC:43:B8:67:4B:A5:E2:2D:2B:33:53:B9:15:4E:7B:AB:F4:EB:A2:B5:5B:9A:70:46:DA:CE",
+      "E6:D2:D9:A4:C1:8E:CD:16:6D:94:0E:8B:01:4E:BC:05:68:BA:8A:E6:EB:A9:28:B2:2A:56:06:35:06:57:EF:F6"
+    ]
+  }
+}]
