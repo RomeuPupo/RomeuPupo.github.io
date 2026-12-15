@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jogo das Garrafas Coloridas</title>
-<meta name="claude:search" content="Jogo das Garrafas Coloridas: jogo infantil de lógica em que a criança tenta adivinhar a ordem de garrafas coloridas escondidas, recebendo pistas a cada tentativa. Garrafas desenhadas em prateleiras de madeira sobre fundo azul, botões grandes e níveis Fácil e Médio grátis, com versão completa paga. Mostra também, num botão, quantas ordens são possíveis (análise combinatória).">
+<meta name="claude:search" content="Jogo das Garrafas Coloridas: jogo infantil de lógica em que a criança tenta adivinhar a ordem de garrafas coloridas escondidas, recebendo pistas a cada tentativa, com sons e cronômetro. Barra azul no topo, menu lateral, garrafas desenhadas em prateleiras de madeira, botões grandes e níveis Fácil e Médio grátis, com versão completa paga. Mostra também, num botão, quantas ordens são possíveis (análise combinatória).">
 <meta name="description" content="Adivinhe a ordem das garrafas coloridas escondidas! Jogo educativo de lógica para crianças e adultos.">
 <meta name="theme-color" content="#2b6cd4">
 <link rel="manifest" href="manifest.webmanifest">
@@ -39,37 +39,44 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 </svg>
 
 <style>
-header{padding:18px 0 6px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-header .deco{display:flex;gap:4px;--p:22px}
-header h1{font-size:clamp(30px,6vw,48px);color:var(--azul)}
-:root[data-theme=dark] header h1{color:#7fb0ff}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) header h1{color:#7fb0ff}}
-.intro{margin:2px 0 0;color:var(--mut);max-width:62ch;font-size:16px}
+.barra{position:sticky;top:0;z-index:15;background:var(--azul);color:#fff;display:flex;align-items:center;gap:6px;padding:8px 8px 8px 14px;padding-top:max(8px,env(safe-area-inset-top));box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.marca{display:flex;align-items:center;gap:9px;flex:1;min-width:0}
+.marca .mini{display:flex;gap:2px;--p:11px;flex:none}
+.barra h1{font-size:21px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-top:3px}
+.barra h1 span{display:none}
+@media(min-width:700px){.barra h1 span{display:inline}}
+@media(max-width:420px){.marca .mini{display:none}.barra h1{font-size:19px}.tempo{font-size:17px;padding:5px 9px 4px 6px}.barra{gap:2px;padding-left:12px}}
+.tempo{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.16);border-radius:999px;padding:5px 11px 4px 7px;font:800 18px/1 "Baloo 2",Nunito,sans-serif;font-variant-numeric:tabular-nums;flex:none}
+.tempo svg{width:17px;height:17px;fill:none;stroke:#ffc928;stroke-width:2.4;stroke-linecap:round}
+.ic{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:transparent;color:inherit;display:grid;place-items:center;cursor:pointer}
+.ic:hover{background:rgba(127,127,127,.16)}
+.ic svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:861px){#menuBtn,.topo-menu{display:none!important}}
 </style>
-<header class="wrap">
-  <div class="deco" aria-hidden="true">
-    <svg class="gf" style="--c:#e53935"><use href="#g"/></svg><svg class="gf" style="--c:#1e63d6"><use href="#g"/></svg><svg class="gf" style="--c:#fdd835"><use href="#g"/></svg><svg class="gf" style="--c:#2e9e44"><use href="#g"/></svg>
-  </div>
-  <div>
-    <h1>Jogo das Garrafas Coloridas</h1>
-    <p class="intro">Tem garrafas escondidas numa ordem secreta. Arrume as suas garrafas e descubra a ordem certa usando as pistas!</p>
-  </div>
+<header class="barra">
+  <div class="marca"><span class="mini" aria-hidden="true"><svg class="gf" style="--c:#e53935"><use href="#g"/></svg><svg class="gf" style="--c:#fdd835"><use href="#g"/></svg><svg class="gf" style="--c:#2e9e44"><use href="#g"/></svg><svg class="gf" style="--c:#f48fb1"><use href="#g"/></svg></span><h1><span>Jogo das </span>Garrafas Coloridas</h1></div>
+  <span class="tempo" id="cronoBox" role="timer" aria-label="Tempo da partida"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span id="cronoT">0:00</span></span>
+  <button class="ic" id="somBtn" aria-pressed="true" aria-label="Som ligado"><svg viewBox="0 0 24 24" aria-hidden="true" id="somIc"></svg></button>
+  <button class="ic" id="menuBtn" aria-label="Abrir menu" aria-expanded="false" aria-controls="lado"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 </header>
 
 <style>
-.niveis{display:flex;flex-wrap:wrap;gap:8px;padding:8px 0 14px}
-.niveis button{min-height:48px;padding:0 18px;border-radius:999px;border:3px solid var(--line);background:var(--card);font:800 18px/1 "Baloo 2",Nunito,sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px}
+.niveis{display:flex;gap:6px;padding:10px 14px 10px;overflow-x:auto;scrollbar-width:none}
+.niveis::-webkit-scrollbar{display:none}
+.faixa-teste{margin:0;background:var(--sol);color:#1b1d22;text-align:center;font:800 13px/1.2 Nunito,sans-serif;padding:6px 10px}
+.niveis button{flex:none;min-height:40px;padding:0 15px;border-radius:999px;border:2px solid var(--line);background:var(--card);font:800 16px/1 "Baloo 2",Nunito,sans-serif;cursor:pointer;display:flex;align-items:center;gap:5px}
 .niveis button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
 .cad{width:13px;height:15px;fill:currentColor;opacity:.75}
 </style>
+<p class="faixa-teste" id="faixaTeste" hidden>Modo de teste: versão completa liberada para todos</p>
 <nav class="wrap niveis" id="niveis" aria-label="Níveis"></nav>
 
 <style>
 .jogo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:16px;align-items:start}
 @media(max-width:860px){.jogo{grid-template-columns:minmax(0,1fr)}}
-.quadro{background:var(--quadro);border-radius:26px;padding:16px 12px 18px;color:#fff;box-shadow:inset 0 -8px 0 rgba(0,0,0,.18)}
-.esc{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:4px 10px;background:rgba(255,255,255,.08);border-radius:18px;padding:10px 10px 0;margin:0 auto 14px;width:max-content;max-width:100%}
-.esc .tit{font:800 15px/1.1 "Baloo 2",Nunito,sans-serif;color:#cfe0ff;width:100%;text-align:center}
+.quadro{background:var(--quadro);border-radius:24px;padding:14px 10px 16px;color:#fff;box-shadow:inset 0 -8px 0 rgba(0,0,0,.18)}
+.esc{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:center;gap:2px 10px;background:rgba(255,255,255,.08);border-radius:16px;padding:6px 10px 0;margin:0 auto 12px;width:max-content;max-width:100%}
+.esc .tit{font:800 13px/1.1 "Baloo 2",Nunito,sans-serif;color:#cfe0ff;width:100%;text-align:center}
 .esc .pegs{padding-bottom:8px}
 .rows{display:grid;gap:var(--rg,10px);justify-items:center}
 .row{display:flex;align-items:flex-end;gap:10px;padding:0 10px;border-bottom:7px solid var(--madeira);border-radius:0 0 6px 6px;box-shadow:0 5px 0 rgba(0,0,0,.18)}
@@ -92,12 +99,15 @@ header h1{font-size:clamp(30px,6vw,48px);color:var(--azul)}
 .pil.zero{opacity:.35}
 @media(max-width:600px){.cont{flex-direction:column;gap:4px;min-width:58px}.pil{font-size:15px;padding:2px 8px 2px 3px}.pil i{width:17px;height:17px;font-size:11px}}
 .vence .row:last-of-type .pino{animation:pula .6s ease 3}
+.row.nova .pino{animation:entra .32s cubic-bezier(.3,1.6,.6,1) both;animation-delay:calc(var(--i,0)*110ms + 40ms)}
+@keyframes entra{from{transform:translateY(-16px) scale(.6);opacity:0}}
+.slot.pop .gf,.cor:active .gf{animation:pop .22s ease}
+@keyframes pop{50%{transform:scale(1.15)}}
 @keyframes pula{50%{transform:translateY(-10px)}}
 </style>
 <main class="wrap jogo">
   <div>
     <section class="quadro" aria-label="Prateleiras">
-      <div class="crono"><span class="tempo" id="cronoBox" role="timer" aria-label="Tempo da partida"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span id="cronoT">0:00</span></span><button id="cronoBtn">Esconder</button></div>
       <p class="desafio" id="banner" hidden></p>
       <div class="esc" id="esc" aria-label="Garrafas escondidas"></div>
       <div class="rows" id="rows"></div>
@@ -159,7 +169,20 @@ header h1{font-size:clamp(30px,6vw,48px);color:var(--azul)}
   </div>
 
 <style>
-.lado{display:grid;gap:14px}
+.lado{display:grid;gap:14px;align-content:start}
+@media(max-width:860px){
+ .lado{position:fixed;top:0;right:0;bottom:0;width:min(420px,90vw);z-index:30;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;padding:12px 12px calc(24px + env(safe-area-inset-bottom));transform:translateX(105%);transition:transform .25s ease;box-shadow:-10px 0 30px rgba(0,0,0,.35);visibility:hidden}
+ .lado.aberto{transform:none;visibility:visible}
+}
+.veu{position:fixed;inset:0;background:rgba(8,16,32,.55);z-index:25}
+.topo-menu{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 0 6px}
+.topo-menu h2{font-size:26px}
+.intro{margin:0 0 12px;color:var(--mut);font-size:15px}
+.ajustes{display:grid;gap:8px}
+.tog{min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font:800 16px/1.2 "Baloo 2",Nunito,sans-serif;display:flex;justify-content:space-between;align-items:center;padding:0 14px;cursor:pointer;text-align:left}
+.tog b{font:800 14px/1 Nunito,sans-serif;border-radius:999px;padding:6px 10px;background:var(--line)}
+.tog[aria-pressed=true] b{background:var(--verde);color:#fff}
+.priv{display:inline-block;margin-top:12px;font-size:14px;color:var(--mut)}
 .caixa{background:var(--card);border-radius:22px;padding:16px;border:2px solid var(--line)}
 .caixa h2{font-size:24px;margin-bottom:10px}
 .leg{list-style:none;margin:0;padding:0;display:grid;gap:12px;--p:24px}
@@ -197,27 +220,27 @@ details[open].caixa summary::after{content:"–"}
 @keyframes pulsa{50%{transform:scale(1.03);box-shadow:0 0 0 6px rgba(255,201,40,.6)}}
 .ativa{margin:0;font-weight:800;color:var(--verde)}
 </style>
-  <aside class="lado">
+  <aside class="lado" id="lado" aria-label="Menu">
+    <div class="topo-menu"><h2>Menu</h2><button class="ic" id="fecharMenu" aria-label="Fechar menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <section class="caixa" aria-label="Como jogar">
+      <h2>Como jogar</h2>
+      <p class="intro">Tem garrafas escondidas numa ordem secreta. Toque numa garrafa branca, escolha uma cor e, quando completar, toque em <b>Verificar</b>. Use as pistas para descobrir a ordem certa!</p>
+      <ul class="leg" id="legenda"></ul>
+    </section>
     <section class="caixa" aria-label="Meus recordes">
       <h2>Meus recordes</h2>
       <ul class="recs" id="recs"></ul>
       <p class="recnota">Melhor tempo em cada nível, neste aparelho. Partidas de desafio não contam.</p>
     </section>
-    <section class="caixa" aria-label="Como ler as pistas">
-      <h2>Pistas</h2>
-      <ul class="leg" id="legenda"></ul>
+    <section class="caixa oferta" id="oferta" hidden>
+      <div class="gfs" aria-hidden="true"><svg class="gf" style="--c:#e53935"><use href="#g"/></svg><svg class="gf" style="--c:#fb8c00"><use href="#g"/></svg><svg class="gf" style="--c:#fdd835"><use href="#g"/></svg><svg class="gf" style="--c:#2e9e44"><use href="#g"/></svg><svg class="gf" style="--c:#1e63d6"><use href="#g"/></svg><svg class="gf" style="--c:#8e44ad"><use href="#g"/></svg><svg class="gf" style="--c:#f48fb1"><use href="#g"/></svg><svg class="gf" style="--c:#26c6da"><use href="#g"/></svg></div>
+      <h2>Quer mais desafios?</h2>
+      <p>A versão completa libera os níveis Difícil, Mestre e Insano, dá até 15 tentativas (na grátis são 7) e deixa você montar seu próprio desafio, com até 8 garrafas escondidas e 12 cores. Pagamento único, sem assinatura.</p>
+      <button class="comprar" id="comprar">Liberar por R$ 15,00</button>
+      <button class="restaurar" id="restaurar">Já comprei: restaurar compra</button>
+      <p id="ofertaMsg" aria-live="polite"></p>
     </section>
-
-    <section class="caixa">
-      <button class="abrir" id="abrirConta" aria-expanded="false" aria-controls="conta">Quantas ordens diferentes existem?</button>
-      <div class="conta" id="conta" hidden aria-live="polite">
-        <small>Jeitos diferentes de esconder as garrafas</small>
-        <b id="cTotal"></b>
-        <span id="cConta"></span>
-        <small id="cCmp"></small>
-      </div>
-    </section>
-
+    <p class="caixa ativa" id="ativa" hidden>Versão completa liberada. Bom jogo!</p>
     <details class="caixa trava" id="trava">
       <summary>Montar meu desafio</summary>
       <div class="campos">
@@ -230,17 +253,25 @@ details[open].caixa summary::after{content:"–"}
       <button class="btn vai" id="aplicar">Jogar com estas regras</button>
       <p class="bloq" id="bloq">Disponível na versão completa.</p>
     </details>
-
-    <section class="caixa oferta" id="oferta" hidden>
-      <div class="gfs" aria-hidden="true"><svg class="gf" style="--c:#e53935"><use href="#g"/></svg><svg class="gf" style="--c:#fb8c00"><use href="#g"/></svg><svg class="gf" style="--c:#fdd835"><use href="#g"/></svg><svg class="gf" style="--c:#2e9e44"><use href="#g"/></svg><svg class="gf" style="--c:#1e63d6"><use href="#g"/></svg><svg class="gf" style="--c:#8e44ad"><use href="#g"/></svg><svg class="gf" style="--c:#f48fb1"><use href="#g"/></svg><svg class="gf" style="--c:#26c6da"><use href="#g"/></svg></div>
-      <h2>Quer mais desafios?</h2>
-      <p>A versão completa libera os níveis Difícil, Mestre e Insano, dá até 15 tentativas (na grátis são 7) e deixa você montar seu próprio desafio, com até 8 garrafas escondidas e 12 cores. Pagamento único, sem assinatura.</p>
-      <button class="comprar" id="comprar">Liberar por R$ 15,00</button>
-      <button class="restaurar" id="restaurar">Já comprei: restaurar compra</button>
-      <p id="ofertaMsg" aria-live="polite"></p>
+    <section class="caixa">
+      <button class="abrir" id="abrirConta" aria-expanded="false" aria-controls="conta">Quantas ordens diferentes existem?</button>
+      <div class="conta" id="conta" hidden aria-live="polite">
+        <small>Jeitos diferentes de esconder as garrafas</small>
+        <b id="cTotal"></b>
+        <span id="cConta"></span>
+        <small id="cCmp"></small>
+      </div>
     </section>
-    <p class="caixa ativa" id="ativa" hidden>Versão completa liberada. Bom jogo!</p>
+    <section class="caixa" aria-label="Ajustes">
+      <h2>Ajustes</h2>
+      <div class="ajustes">
+        <button class="tog" id="somTog" aria-pressed="true">Sons <b>Ligados</b></button>
+        <button class="tog" id="cronoBtn" aria-pressed="true">Cronômetro <b>Visível</b></button>
+      </div>
+      <a class="priv" href="privacidade.html">Política de privacidade</a>
+    </section>
   </aside>
+  <div class="veu" id="veu" hidden></div>
 </main>
 
 <style>
@@ -271,11 +302,24 @@ dialog.promo::backdrop{background:rgba(10,20,45,.6)}
   <button class="restaurar" id="promoFechar">Agora não</button>
 </dialog>
 
+
 <style>
-footer{padding:22px 0 30px;color:var(--mut);font-size:14px}
-footer a{color:inherit}
+dialog.ajuda{border:0;border-radius:26px;padding:22px 20px 16px;width:min(420px,92vw);background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog.ajuda::backdrop{background:rgba(10,20,45,.6)}
+dialog.ajuda[open]{animation:surge .35s ease}
+.ajuda h2{font-size:28px;color:var(--azul);margin-bottom:6px;text-align:center}
+.ajuda .gfs{display:flex;justify-content:center;gap:4px;--p:26px;margin-bottom:8px}
+.ajuda p{margin:0 0 12px;font-size:16px}
+.ajuda .leg{margin-bottom:16px}
+.ajuda .btn{width:100%}
 </style>
-<footer class="wrap"><a href="privacidade.html">Política de privacidade</a></footer>
+<dialog class="ajuda" id="ajuda" aria-labelledby="ajudaTit">
+  <div class="gfs" aria-hidden="true"><svg class="gf" style="--c:#7d8ca6"><use href="#g"/></svg><svg class="gf" style="--c:#7d8ca6"><use href="#g"/></svg><svg class="gf" style="--c:#7d8ca6"><use href="#g"/></svg><svg class="gf" style="--c:#7d8ca6"><use href="#g"/></svg></div>
+  <h2 id="ajudaTit">Como jogar</h2>
+  <p>Tem garrafas escondidas numa <b>ordem secreta</b>. Toque numa garrafa branca, escolha uma cor e, quando completar, toque em <b>Verificar</b>. As pistas mostram o que acertou:</p>
+  <ul class="leg" id="legenda2"></ul>
+  <button class="btn vai" id="ajudaOk">Vamos jogar!</button>
+</dialog>
 
 <script>
 {
@@ -298,6 +342,9 @@ const CAD='<svg class="cad" viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6
 // SERVIDOR: endereço do servidor de compras (Cloudflare Worker). Preencha depois de criá-lo,
 // por exemplo: 'https://garrafas-compras.seu-usuario.workers.dev'
 const SERVIDOR='';
+// MODO DE TESTE: true = versão completa liberada para TODOS (sem compra).
+// >>> Troque para false ANTES de publicar em produção. <<<
+const TESTE_LIBERADO=true;
 const SKU='versao_completa';
 const CHAVES=['pos','cor','ten','rep','modo'];
 const igual=(a,b)=>CHAVES.every(k=>a[k]===b[k]);
@@ -306,6 +353,7 @@ const BASE=['pos','cor','rep','modo'];
 const ehGratis=c=>PRESETS.some(p=>p.gratis&&BASE.every(k=>p[k]===c[k]))&&c.ten<=TEN_GRATIS;
 let completa=false,loja=null;
 try{completa=localStorage.getItem('garrafasCompleta')==='1'}catch(e){}
+if(TESTE_LIBERADO)completa=true;
 const nivelCfg=p=>({pos:p.pos,cor:p.cor,ten:p.gratis&&!completa?TEN_GRATIS:p.ten,rep:p.rep,modo:p.modo});
 let cfg=nivelCfg(PRESETS[0]);
 try{const s=JSON.parse(localStorage.getItem('garrafasCfg'));if(s&&s.pos)cfg=s}catch(e){}
@@ -353,9 +401,9 @@ function formMudou(){const c=lerForm();mostraConta(c);$('aplicar').disabled=!com
 $('niveis').innerHTML=PRESETS.map((p,i)=>`<button data-i="${i}" aria-pressed="false">${p.n}</button>`).join('');
 $('niveis').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRESETS[b.dataset.i];
   if(!p.gratis&&!completa)return mostrarOferta(`O nível ${p.n} faz parte da versão completa.`);
-  const c=nivelCfg(p);preencheForm(c);usar(c)});
+  toca('clique');const c=nivelCfg(p);preencheForm(c);usar(c)});
 ['fPos','fCor','fTen','fModo','fRep'].forEach(id=>$(id).addEventListener('change',formMudou));
-$('aplicar').addEventListener('click',()=>{const c=lerForm();if(!total(c))return;if(!completa&&!ehGratis(c))return mostrarOferta('Montar o próprio desafio faz parte da versão completa.');usar(c);$('trava').open=false;scrollTo({top:0,behavior:'smooth'})});
+$('aplicar').addEventListener('click',()=>{const c=lerForm();if(!total(c))return;if(!completa&&!ehGratis(c))return mostrarOferta('Montar o próprio desafio faz parte da versão completa.');usar(c);$('trava').open=false;fechaMenu();scrollTo({top:0,behavior:'smooth'})});
 $('abrirConta').addEventListener('click',()=>{const a=$('conta').hidden;$('conta').hidden=!a;$('abrirConta').setAttribute('aria-expanded',a);$('abrirConta').textContent=a?'Esconder a conta':'Quantas ordens diferentes existem?'});
 function usar(c){sairDesafio();cfg={pos:c.pos,cor:c.cor,ten:c.ten,rep:c.rep,modo:c.modo};pref={...cfg};try{localStorage.setItem('garrafasCfg',JSON.stringify(cfg))}catch(e){}mostraConta(cfg);novo()}
 
@@ -421,18 +469,18 @@ function render(){
     if(venceu&&r>=hist.length)break;
     const pegs=Array.from({length:cfg.pos},(_,i)=>{
       if(!t)return pino('','vazia');
-      const c=CORES[t.g[i]];return`<span class="pino ${anel()?t.fb[i]:''}" title="${c[0]}">${G(c[1])}</span>`}).join('');
+      const c=CORES[t.g[i]];return`<span class="pino ${anel()?t.fb[i]:''}" style="--i:${i}" title="${c[0]}">${G(c[1])}</span>`}).join('');
     let cont='';
     if(!anel()){
       if(t){const a=t.fb.filter(x=>x==='certo').length,b=t.fb.filter(x=>x==='lugar').length;
         cont=`<span class="cont" aria-label="${a} no lugar certo, ${b} no lugar errado"><span class="pil${a?'':' zero'}"><i class="ok">✓</i>${a}</span><span class="pil${b?'':' zero'}"><i class="an">!</i>${b}</span></span>`}
       else cont='<span class="cont"></span>';
     }
-    h+=`<div class="row${!over&&r===hist.length?' atual':''}"><span class="num">${r+1}</span><span class="pegs">${pegs}</span>${cont}</div>`;
+    h+=`<div class="row${!over&&r===hist.length?' atual':''}${animar&&r===hist.length-1?' nova':''}"><span class="num">${r+1}</span><span class="pegs">${pegs}</span>${cont}</div>`;
   }
   $('rows').innerHTML=h;
   $('rows').parentElement.classList.toggle('vence',venceu);
-  $('legenda').innerHTML=anel()
+  $('legenda').innerHTML=$('legenda2').innerHTML=anel()
    ?`<li>${pino('#e53935','certo')}Cor certa no lugar certo</li><li>${pino('#1e63d6','lugar')}Cor certa no lugar errado</li><li>${pino('#fdd835','nao')}Essa cor não está escondida</li>`
    :`<li><span class="pil" style="background:var(--quadro);color:#fff"><i class="ok">✓</i>2</span>Quantas cores estão no lugar certo</li><li><span class="pil" style="background:var(--quadro);color:#fff"><i class="an">!</i>1</span>Quantas cores estão no lugar errado</li><li class="nota">O resto são cores que não estão escondidas. A pista não diz qual garrafa é qual!</li>`;
   const cw=document.querySelector('.ctrl').clientWidth-20,porLinha=cfg.cor<=8?cfg.cor:Math.ceil(cfg.cor/2);
@@ -447,15 +495,54 @@ function renderSlots(){
 }
 function escolher(c){
   if(over||c>=cfg.cor)return;
-  cur[act]=c;msg('');iniciaCrono();
+  cur[act]=c;msg('');iniciaCrono();toca('cor');const ult=act;
   const prox=cur.findIndex((x,i)=>i>act&&x==null);
   const vaz=cur.findIndex(x=>x==null);
   act=prox>=0?prox:(vaz>=0?vaz:act);
   renderSlots();
+  const sb=document.querySelector(`.slot[data-i="${ult}"]`);if(sb)sb.classList.add('pop');
 }
 $('slots').addEventListener('click',e=>{const b=e.target.closest('.slot');if(!b||over)return;const i=+b.dataset.i;
-  if(i===act&&cur[i]!=null)cur[i]=null;act=i;renderSlots()});
+  if(i===act&&cur[i]!=null){cur[i]=null;toca('apaga')}else toca('slot');act=i;renderSlots()});
 $('paleta').addEventListener('click',e=>{const b=e.target.closest('.cor');if(b)escolher(+b.dataset.c)});
+// ===== Sons (gerados pelo próprio jogo, sem arquivos) =====
+let animar=false,somOn=true,actx=null;
+try{somOn=localStorage.getItem('garrafasSom')!=='0'}catch(e){}
+function audio(){if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;actx=new A()}if(actx.state==='suspended')actx.resume();return actx}
+function tom(f,d,tipo,vol,quando,f2){const c=audio();if(!c)return;const t=c.currentTime+(quando||0),o=c.createOscillator(),g=c.createGain();
+  o.type=tipo||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.15,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.03)}
+const SONS={
+  cor:()=>tom(520,.1,'sine',.16,0,860),
+  slot:()=>tom(420,.06,'triangle',.1),
+  apaga:()=>tom(320,.09,'sine',.12,0,170),
+  clique:()=>tom(660,.05,'sine',.08),
+  erro:()=>{tom(180,.11,'square',.06);tom(150,.14,'square',.06,.12)},
+  pistas:fb=>fb.forEach((x,i)=>{const q=.08+i*.11;x==='certo'?tom(1047,.18,'sine',.17,q):x==='lugar'?tom(784,.15,'triangle',.15,q):tom(220,.12,'sine',.13,q,150)}),
+  vence:()=>{[523,659,784,1047,1319].forEach((f,i)=>tom(f,.24,'triangle',.17,i*.09));[2093,2637,3136].forEach((f,i)=>tom(f,.12,'sine',.06,.5+i*.07))},
+  perde:()=>[392,330,262].forEach((f,i)=>tom(f,.3,'triangle',.14,i*.17))
+};
+function toca(n,...a){if(!somOn)return;try{SONS[n](...a)}catch(e){}}
+function vibra(p){if(somOn&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
+const ICONE_SOM={on:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',off:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>'};
+function aplicaSom(){$('somIc').innerHTML=somOn?ICONE_SOM.on:ICONE_SOM.off;$('somBtn').setAttribute('aria-pressed',somOn);$('somBtn').setAttribute('aria-label',somOn?'Desligar som':'Ligar som');$('somTog').innerHTML='Sons <b>'+(somOn?'Ligados':'Desligados')+'</b>';$('somTog').setAttribute('aria-pressed',somOn)}
+function trocaSom(){somOn=!somOn;try{localStorage.setItem('garrafasSom',somOn?'1':'0')}catch(e){}aplicaSom();toca('clique')}
+$('somBtn').addEventListener('click',trocaSom);$('somTog').addEventListener('click',trocaSom);
+aplicaSom();
+
+// ===== Menu lateral (celular) =====
+const celular=()=>matchMedia('(max-width:860px)').matches;
+function abreMenu(){if(!celular())return;$('lado').classList.add('aberto');$('veu').hidden=false;$('menuBtn').setAttribute('aria-expanded','true')}
+function fechaMenu(){$('lado').classList.remove('aberto');$('veu').hidden=true;$('menuBtn').setAttribute('aria-expanded','false')}
+$('menuBtn').addEventListener('click',()=>{toca('clique');abreMenu()});
+$('fecharMenu').addEventListener('click',fechaMenu);$('veu').addEventListener('click',fechaMenu);
+addEventListener('keydown',e=>{if(e.key==='Escape')fechaMenu()});
+
+// ===== Janela "Como jogar" (só na primeira vez) =====
+function fechaAjuda(){const d=$('ajuda');try{d.close()}catch(e){d.removeAttribute('open')}try{localStorage.setItem('garrafasAjuda','1')}catch(e){}}
+$('ajudaOk').addEventListener('click',()=>{fechaAjuda();toca('cor')});
+
 // ===== Cronômetro =====
 let t0=0,tFim=0,rodando=false,tick=null,cronoOculto=false;
 try{cronoOculto=localStorage.getItem('garrafasCronoOculto')==='1'}catch(e){}
@@ -465,7 +552,7 @@ function mostraCrono(){$('cronoT').textContent=fmtT(tempoAtual())}
 function iniciaCrono(){if(rodando||over||tFim)return;t0=Date.now();rodando=true;clearInterval(tick);tick=setInterval(mostraCrono,250)}
 function paraCrono(){if(rodando){tFim=Date.now()-t0;rodando=false}clearInterval(tick);mostraCrono()}
 function zeraCrono(){rodando=false;clearInterval(tick);t0=0;tFim=0;mostraCrono()}
-function aplicaCrono(){$('cronoBox').hidden=cronoOculto;$('cronoBtn').textContent=cronoOculto?'Mostrar cronômetro':'Esconder';$('cronoBtn').setAttribute('aria-pressed',cronoOculto)}
+function aplicaCrono(){$('cronoBox').hidden=cronoOculto;$('cronoBtn').innerHTML='Cronômetro <b>'+(cronoOculto?'Escondido':'Visível')+'</b>';$('cronoBtn').setAttribute('aria-pressed',!cronoOculto)}
 $('cronoBtn').addEventListener('click',()=>{cronoOculto=!cronoOculto;try{localStorage.setItem('garrafasCronoOculto',cronoOculto?'1':'0')}catch(e){}aplicaCrono()});
 aplicaCrono();
 
@@ -488,9 +575,11 @@ renderRecordes();
 
 function verificar(){
   if(over)return;
-  if(cur.some(x=>x==null))return msg('Falta colocar cor em todas as garrafas!','err');
-  if(!cfg.rep&&new Set(cur).size<cur.length)return msg('Neste nível não tem cor repetida. Troque uma garrafa!','err');
+  if(cur.some(x=>x==null)){toca('erro');return msg('Falta colocar cor em todas as garrafas!','err')}
+  if(!cfg.rep&&new Set(cur).size<cur.length){toca('erro');return msg('Neste nível não tem cor repetida. Troque uma garrafa!','err')}
   const fb=avaliar(cur);hist.push({g:[...cur],fb});
+  const ordem=anel()?fb:[...fb].sort((a,b)=>'certo lugar nao'.indexOf(a)-'certo lugar nao'.indexOf(b));
+  toca('pistas',ordem);vibra(15);const depois=ordem.length*110+180;
   const n=hist.length,pl=desafio&&desafio.pl;
   if(fb.every(x=>x==='certo')){over=true;paraCrono();
     const ms=tempoAtual(),eu=fmtT(ms),tp=desafio&&desafio.tp;
@@ -501,16 +590,16 @@ function verificar(){
       :`Parabéns! Você descobriu em ${eu}, com ${n} ${n>1?'tentativas':'tentativa'}!${rec}`,'ok')}
   else if(n>=cfg.ten){over=true;paraCrono();msg(typeof pl==='number'?`Acabaram as tentativas! Seu amigo venceu este desafio. Veja lá em cima a ordem escondida.`:'Acabaram as tentativas! Veja lá em cima a ordem escondida.','err')}
   else{cur=Array(cfg.pos).fill(null);act=0;msg('')}
-  if(over){cur=Array(cfg.pos).fill(null);mostraFim();contaPartida()}
-  render();
+  if(over){cur=Array(cfg.pos).fill(null);mostraFim();contaPartida();const v=fb.every(x=>x==='certo');setTimeout(()=>{toca(v?'vence':'perde');if(v)vibra([40,60,40])},depois)}
+  animar=true;render();animar=false;
   if(over)document.querySelector('.quadro').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('verificar').addEventListener('click',verificar);
-$('reset').addEventListener('click',()=>{sairDesafio();mostraConta(cfg);novo()});
+$('reset').addEventListener('click',()=>{toca('clique');sairDesafio();mostraConta(cfg);novo()});
 addEventListener('keydown',e=>{
-  if(e.target.closest('select,input,summary'))return;
+  if(e.target.closest('select,input,summary,dialog')||$('lado').classList.contains('aberto'))return;
   if(/^[1-9]$/.test(e.key))escolher(+e.key-1);
-  else if(e.key==='Backspace'&&!over){cur[act]=null;renderSlots()}
+  else if(e.key==='Backspace'&&!over){cur[act]=null;toca('apaga');renderSlots()}
   else if(e.key==='Enter'){e.preventDefault();verificar()}
   else if(e.key==='ArrowRight'){act=Math.min(cfg.pos-1,act+1);renderSlots()}
   else if(e.key==='ArrowLeft'){act=Math.max(0,act-1);renderSlots()}
@@ -518,7 +607,7 @@ addEventListener('keydown',e=>{
 let rt;const ro=new ResizeObserver(()=>{clearTimeout(rt);rt=setTimeout(render,100)});ro.observe(document.querySelector('.quadro'));
 
 function ofertaMsg(t){$('ofertaMsg').textContent=t}
-function mostrarOferta(t){ofertaMsg(t||'');const o=$('oferta');o.classList.remove('pulsa');void o.offsetWidth;o.classList.add('pulsa');o.scrollIntoView({behavior:'smooth',block:'center'})}
+function mostrarOferta(t){ofertaMsg(t||'');abreMenu();const o=$('oferta');o.classList.remove('pulsa');void o.offsetWidth;o.classList.add('pulsa');o.scrollIntoView({behavior:'smooth',block:'center'})}
 function renderTrava(){
   $('trava').classList.toggle('on',!completa);$('bloq').hidden=completa;
   ['fPos','fCor','fTen','fModo','fRep'].forEach(id=>$(id).disabled=!completa);
@@ -526,6 +615,7 @@ function renderTrava(){
   formMudou();marcaNiveis();renderRecordes();
 }
 function setCompleta(v){
+  if(TESTE_LIBERADO)v=true;
   completa=v;try{v?localStorage.setItem('garrafasCompleta','1'):localStorage.removeItem('garrafasCompleta')}catch(e){}
   if(!v&&!ehGratis(cfg)){const c=nivelCfg(PRESETS[0]);preencheForm(c);usar(c)}
   if(v&&!desafio){const p=PRESETS.find(p=>p.gratis&&BASE.every(k=>p[k]===cfg[k]));if(p&&cfg.ten<p.ten){cfg.ten=p.ten;preencheForm(cfg);try{localStorage.setItem('garrafasCfg',JSON.stringify(cfg))}catch(e){}render()}}
@@ -589,12 +679,15 @@ $('promoComprar').addEventListener('click',()=>{fecharPromo();if(loja)comprar();
 $('comprar').addEventListener('click',comprar);
 
 $('restaurar').addEventListener('click',()=>{ofertaMsg('Procurando sua compra…');conferirCompras(true)});
+$('faixaTeste').hidden=!TESTE_LIBERADO;
 mostraConta(cfg);
 renderTrava();
 const d0=lerDesafio(location.hash);
 if(d0)entrarDesafio(d0);else novo();
 addEventListener('hashchange',()=>{const d=lerDesafio(location.hash);if(d){entrarDesafio(d);scrollTo({top:0,behavior:'smooth'})}});
 iniciarLoja();
+let viu='1';try{viu=localStorage.getItem('garrafasAjuda')}catch(e){}
+if(!viu&&!d0){try{$('ajuda').showModal()}catch(e){}}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

@@ -1,6 +1,6 @@
 // Funcionamento offline do Jogo das Garrafas Coloridas.
 // Ao mudar qualquer arquivo do jogo, aumente o número da versão abaixo.
-const VERSAO = 'garrafas-v8';
+const VERSAO = 'garrafas-v10';
 const ARQUIVOS = [
   './', 'index.html', 'privacidade.html', 'manifest.webmanifest',
   'icons/icone-192.png', 'icons/icone-512.png', 'icons/icone-maskable-512.png',
