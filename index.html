@@ -182,6 +182,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 .tog{min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--bg);font:800 16px/1.2 "Baloo 2",Nunito,sans-serif;display:flex;justify-content:space-between;align-items:center;padding:0 14px;cursor:pointer;text-align:left}
 .tog b{font:800 14px/1 Nunito,sans-serif;border-radius:999px;padding:6px 10px;background:var(--line)}
 .tog[aria-pressed=true] b{background:var(--verde);color:#fff}
+.tog select{font:700 15px/1 Nunito,sans-serif;min-height:36px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 6px}
 .priv{display:inline-block;margin-top:12px;font-size:14px;color:var(--mut)}
 .caixa{background:var(--card);border-radius:22px;padding:16px;border:2px solid var(--line)}
 .caixa h2{font-size:24px;margin-bottom:10px}
@@ -267,6 +268,7 @@ details[open].caixa summary::after{content:"–"}
       <div class="ajustes">
         <button class="tog" id="somTog" aria-pressed="true">Sons <b>Ligados</b></button>
         <button class="tog" id="cronoBtn" aria-pressed="true">Cronômetro <b>Visível</b></button>
+        <label class="tog">Idioma <select id="idioma" aria-label="Idioma"></select></label>
       </div>
       <a class="priv" href="privacidade.html">Política de privacidade</a>
     </section>
@@ -323,6 +325,21 @@ dialog.ajuda[open]{animation:surge .35s ease}
 
 <script>
 {
+// ===== Idiomas: português, inglês e espanhol (escolhido pelo idioma do aparelho) =====
+const IDIOMAS=[['pt','Português'],['en','English'],['es','Español']],LOC={pt:'pt-BR',en:'en-US',es:'es-ES'};
+let lang='';try{lang=localStorage.getItem('garrafasIdioma')||''}catch(e){}
+if(!LOC[lang]){const ls=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'pt']).map(x=>String(x).slice(0,2).toLowerCase());lang=ls.find(x=>LOC[x])||'en'}
+const DIC={"Jogo das": ["", "Juego de las"], "Garrafas Coloridas": ["Colorful Bottles", "Botellas de Colores"], "Jogo das Garrafas Coloridas": ["Colorful Bottles", "Botellas de Colores"], "Modo de teste: versão completa liberada para todos": ["Test mode: full version unlocked for everyone", "Modo de prueba: versión completa liberada para todos"], "Recomeçar": ["Restart", "Reiniciar"], "Verificar": ["Check", "Comprobar"], "Desafiar amigos": ["Challenge friends", "Desafiar amigos"], "Nova partida": ["New game", "Nueva partida"], "Toque numa garrafa branca e depois numa cor. No teclado: números escolhem a cor, Enter verifica.": ["Tap a white bottle, then a color. Keyboard: numbers pick the color, Enter checks.", "Toca una botella blanca y luego un color. Teclado: los números eligen el color, Enter comprueba."], "Menu": ["Menu", "Menú"], "Como jogar": ["How to play", "Cómo jugar"], "Tem garrafas escondidas numa ordem secreta. Toque numa garrafa branca, escolha uma cor e, quando completar, toque em": ["Some bottles are hidden in a secret order. Tap a white bottle, pick a color and, when you are done, tap", "Hay botellas escondidas en un orden secreto. Toca una botella blanca, elige un color y, cuando completes, toca"], ". Use as pistas para descobrir a ordem certa!": [". Use the clues to find the right order!", ". ¡Usa las pistas para descubrir el orden correcto!"], "Meus recordes": ["My records", "Mis récords"], "Melhor tempo em cada nível, neste aparelho. Partidas de desafio não contam.": ["Best time on each level, on this device. Challenge games do not count.", "Mejor tiempo en cada nivel, en este dispositivo. Las partidas de desafío no cuentan."], "Quer mais desafios?": ["Want more challenges?", "¿Quieres más desafíos?"], "A versão completa libera os níveis Difícil, Mestre e Insano, dá até 15 tentativas (na grátis são 7) e deixa você montar seu próprio desafio, com até 8 garrafas escondidas e 12 cores. Pagamento único, sem assinatura.": ["The full version unlocks the Hard, Master and Insane levels, gives up to 15 tries (7 in the free version) and lets you build your own challenge, with up to 8 hidden bottles and 12 colors. One-time payment, no subscription.", "La versión completa desbloquea los niveles Difícil, Maestro y Locura, da hasta 15 intentos (7 en la gratuita) y te deja armar tu propio desafío, con hasta 8 botellas escondidas y 12 colores. Pago único, sin suscripción."], "Liberar por R$ 15,00": ["Unlock for R$ 15.00", "Desbloquear por R$ 15,00"], "Já comprei: restaurar compra": ["Already bought: restore purchase", "Ya compré: restaurar compra"], "Versão completa liberada. Bom jogo!": ["Full version unlocked. Have fun!", "Versión completa desbloqueada. ¡Buen juego!"], "Montar meu desafio": ["Build my challenge", "Armar mi desafío"], "Garrafas escondidas": ["Hidden bottles", "Botellas escondidas"], "Cores no jogo": ["Colors in play", "Colores en juego"], "Tentativas": ["Tries", "Intentos"], "Tipo de pista": ["Clue type", "Tipo de pista"], "Em cada garrafa": ["On each bottle", "En cada botella"], "Só a contagem": ["Count only", "Solo el conteo"], "Pode repetir cor": ["Colors can repeat", "Se pueden repetir colores"], "Jogar com estas regras": ["Play with these rules", "Jugar con estas reglas"], "Disponível na versão completa.": ["Available in the full version.", "Disponible en la versión completa."], "Quantas ordens diferentes existem?": ["How many different orders are there?", "¿Cuántos órdenes diferentes existen?"], "Esconder a conta": ["Hide the math", "Ocultar la cuenta"], "Jeitos diferentes de esconder as garrafas": ["Different ways to hide the bottles", "Formas diferentes de esconder las botellas"], "Ajustes": ["Settings", "Ajustes"], "Idioma": ["Language", "Idioma"], "Sons": ["Sounds", "Sonidos"], "Ligados": ["On", "Activados"], "Desligados": ["Off", "Desactivados"], "Cronômetro": ["Timer", "Cronómetro"], "Visível": ["Shown", "Visible"], "Escondido": ["Hidden", "Oculto"], "Política de privacidade": ["Privacy policy (in Portuguese)", "Política de privacidad (en portugués)"], "Gostou? Tem muito mais!": ["Liked it? There is much more!", "¿Te gustó? ¡Hay mucho más!"], "Com a versão completa você ganha:": ["With the full version you get:", "Con la versión completa obtienes:"], "3 níveis novos:": ["3 new levels:", "3 niveles nuevos:"], "Difícil, Mestre e Insano": ["Hard, Master and Insane", "Difícil, Maestro y Locura"], "Até 15 tentativas": ["Up to 15 tries", "Hasta 15 intentos"], "por partida (na grátis são 7)": ["per game (7 in the free version)", "por partida (7 en la gratuita)"], "Monte seu próprio desafio": ["Build your own challenge", "Arma tu propio desafío"], ": até 8 garrafas escondidas e 12 cores": [": up to 8 hidden bottles and 12 colors", ": hasta 8 botellas escondidas y 12 colores"], "Cores repetidas e pistas só por contagem, para quem quer": ["Repeated colors and count-only clues, for those who want a", "Colores repetidos y pistas solo por conteo, para quien quiere un"], "desafio de verdade": ["real challenge", "desafío de verdad"], "Pagamento único": ["One-time payment", "Pago único"], ", sem assinatura e sem anúncios": [", no subscription and no ads", ", sin suscripción y sin anuncios"], "Agora não": ["Not now", "Ahora no"], "Tem garrafas escondidas numa": ["Some bottles are hidden in a", "Hay botellas escondidas en un"], "ordem secreta": ["secret order", "orden secreto"], ". Toque numa garrafa branca, escolha uma cor e, quando completar, toque em": [". Tap a white bottle, pick a color and, when you are done, tap", ". Toca una botella blanca, elige un color y, cuando completes, toca"], ". As pistas mostram o que acertou:": [". The clues show what you got right:", ". Las pistas muestran lo que acertaste:"], "Vamos jogar!": ["Let's play!", "¡A jugar!"], "Tempo da partida": ["Game time", "Tiempo de la partida"], "Abrir menu": ["Open menu", "Abrir menú"], "Fechar menu": ["Close menu", "Cerrar menú"], "Níveis": ["Levels", "Niveles"], "Prateleiras": ["Shelves", "Estantes"], "Sua jogada": ["Your move", "Tu jugada"], "Cores": ["Colors", "Colores"], "Texto do desafio para copiar": ["Challenge text to copy", "Texto del desafío para copiar"], "Fácil": ["Easy", "Fácil"], "Médio": ["Medium", "Medio"], "Difícil": ["Hard", "Difícil"], "Mestre": ["Master", "Maestro"], "Insano": ["Insane", "Locura"], "Personalizado": ["Custom", "Personalizado"], "Vermelho": ["Red", "Rojo"], "Azul": ["Blue", "Azul"], "Amarelo": ["Yellow", "Amarillo"], "Verde": ["Green", "Verde"], "Laranja": ["Orange", "Naranja"], "Roxo": ["Purple", "Morado"], "Rosa": ["Pink", "Rosa"], "Ciano": ["Cyan", "Cian"], "Marrom": ["Brown", "Marrón"], "Vinho": ["Wine", "Vino"], "Lima": ["Lime", "Lima"], "Cinza": ["Gray", "Gris"], "Sem repetir cor, precisa ter pelo menos tantas cores quanto garrafas escondidas.": ["Without repeating colors, you need at least as many colors as hidden bottles.", "Sin repetir colores, necesitas al menos tantos colores como botellas escondidas."], "São {c} cores possíveis em cada uma das {p} garrafas: {conta} (arranjo com repetição).": ["There are {c} possible colors for each of the {p} bottles: {conta} (arrangements with repetition).", "Hay {c} colores posibles en cada una de las {p} botellas: {conta} (variaciones con repetición)."], "A 1ª garrafa pode ter {c} cores, a 2ª uma a menos, e assim por diante: {conta} (arranjo de {c} cores tomadas {p} a {p}).": ["The 1st bottle can have {c} colors, the 2nd one less, and so on: {conta} (arrangements of {c} colors taken {p} at a time).", "La 1.ª botella puede tener {c} colores, la 2.ª uno menos, y así sucesivamente: {conta} (variaciones de {c} colores tomados de {p} en {p})."], "É {r} vezes mais que o nível Fácil (360).": ["That is {r} times more than the Easy level (360).", "Es {r} veces más que el nivel Fácil (360)."], "Esse é o nível Fácil.": ["This is the Easy level.", "Este es el nivel Fácil."], "O nível {n} faz parte da versão completa.": ["The {n} level is part of the full version.", "El nivel {n} es parte de la versión completa."], "Montar o próprio desafio faz parte da versão completa.": ["Building your own challenge is part of the full version.", "Armar tu propio desafío es parte de la versión completa."], "Desafio de um amigo · {n}": ["A friend's challenge · {n}", "Desafío de un amigo · {n}"], "Seu amigo não conseguiu descobrir. Será que você consegue?": ["Your friend couldn't solve it. Can you?", "Tu amigo no lo logró. ¿Podrás tú?"], "Seu amigo descobriu em {t} ({n} {tent}). Consegue ser mais rápido?": ["Your friend solved it in {t} ({n} {tent}). Can you be faster?", "Tu amigo lo resolvió en {t} ({n} {tent}). ¿Puedes ser más rápido?"], "Seu amigo descobriu em {n} {tent}. Consegue em menos?": ["Your friend solved it in {n} {tent}. Can you do it in fewer?", "Tu amigo lo resolvió en {n} {tent}. ¿Puedes en menos?"], "As mesmas garrafas escondidas que seu amigo jogou!": ["The same hidden bottles your friend played!", "¡Las mismas botellas escondidas que jugó tu amigo!"], "tentativa": ["try", "intento"], "tentativas": ["tries", "intentos"], "Nível {n} ({p} garrafas, {c} cores)": ["{n} level ({p} bottles, {c} colors)", "Nivel {n} ({p} botellas, {c} colores)"], "Descobri em {t}, com {n} de {m} tentativas!": ["I solved it in {t}, with {n} of {m} tries!", "¡Lo resolví en {t}, con {n} de {m} intentos!"], "Não consegui em {m} tentativas...": ["I couldn't do it in {m} tries...", "No lo logré en {m} intentos..."], "Duvido você ser mais rápido! Jogue as mesmas garrafas:": ["I bet you can't be faster! Play the same bottles:", "¡A que no eres más rápido! Juega las mismas botellas:"], "Será que você consegue? Jogue as mesmas garrafas:": ["Can you do it? Play the same bottles:", "¿Podrás tú? Juega las mismas botellas:"], "Eram estas!": ["Here they are!", "¡Eran estas!"], "Escondidas": ["Hidden", "Escondidas"], "Cor certa no lugar certo": ["Right color, right place", "Color correcto, lugar correcto"], "Cor certa no lugar errado": ["Right color, wrong place", "Color correcto, lugar equivocado"], "Essa cor não está escondida": ["This color is not hidden", "Este color no está escondido"], "Quantas cores estão no lugar certo": ["How many colors are in the right place", "Cuántos colores están en el lugar correcto"], "Quantas cores estão no lugar errado": ["How many colors are in the wrong place", "Cuántos colores están en el lugar equivocado"], "O resto são cores que não estão escondidas. A pista não diz qual garrafa é qual!": ["The rest are colors that aren't hidden. The clue doesn't say which bottle is which!", "El resto son colores que no están escondidos. ¡La pista no dice cuál botella es cuál!"], "Garrafa {i}: {c}": ["Bottle {i}: {c}", "Botella {i}: {c}"], "vazia": ["empty", "vacía"], "Desligar som": ["Turn sound off", "Desactivar sonido"], "Ligar som": ["Turn sound on", "Activar sonido"], " · 2º lugar: {t}": [" · 2nd place: {t}", " · 2.º lugar: {t}"], "Na versão completa": ["In the full version", "En la versión completa"], "Ainda sem recorde": ["No record yet", "Aún sin récord"], " Novo recorde!": [" New record!", " ¡Nuevo récord!"], " É o seu {r}º melhor tempo!": [" Your #{r} best time!", " ¡Es tu {r}.º mejor tiempo!"], "Você venceu o desafio! Fez em {t} e seu amigo em {a}.": ["You won the challenge! You took {t} and your friend {a}.", "¡Ganaste el desafío! Hiciste {t} y tu amigo {a}."], "Empate! Vocês dois fizeram em {t}.": ["It's a tie! You both took {t}.", "¡Empate! Ambos hicieron {t}."], "Você fez em {t}, mas seu amigo foi mais rápido ({a}). Tente de novo!": ["You took {t}, but your friend was faster ({a}). Try again!", "Hiciste {t}, pero tu amigo fue más rápido ({a}). ¡Intenta de nuevo!"], "Você venceu o desafio! Descobriu em {n} e seu amigo em {a}.": ["You won the challenge! You solved it in {n} and your friend in {a}.", "¡Ganaste el desafío! Lo resolviste en {n} y tu amigo en {a}."], "Empate! Vocês dois descobriram em {n}.": ["It's a tie! You both solved it in {n}.", "¡Empate! Ambos lo resolvieron en {n}."], "Você descobriu em {n}, mas seu amigo foi melhor ({a}). Tente outro!": ["You solved it in {n}, but your friend did better ({a}). Try another one!", "Lo resolviste en {n}, pero tu amigo lo hizo mejor ({a}). ¡Intenta otro!"], "Você descobriu em {t} e seu amigo não conseguiu. Você venceu!": ["You solved it in {t} and your friend didn't. You win!", "Lo resolviste en {t} y tu amigo no. ¡Ganaste!"], "Parabéns! Você descobriu em {t}, com {n} {tent}!": ["Well done! You solved it in {t}, with {n} {tent}!", "¡Felicidades! Lo resolviste en {t}, con {n} {tent}!"], "Acabaram as tentativas! Seu amigo venceu este desafio. Veja lá em cima a ordem escondida.": ["Out of tries! Your friend won this challenge. See the hidden order at the top.", "¡Se acabaron los intentos! Tu amigo ganó este desafío. Mira arriba el orden escondido."], "Acabaram as tentativas! Veja lá em cima a ordem escondida.": ["Out of tries! See the hidden order at the top.", "¡Se acabaron los intentos! Mira arriba el orden escondido."], "Falta colocar cor em todas as garrafas!": ["Put a color in every bottle!", "¡Falta poner color en todas las botellas!"], "Neste nível não tem cor repetida. Troque uma garrafa!": ["Colors don't repeat on this level. Change a bottle!", "En este nivel no se repiten colores. ¡Cambia una botella!"], "Copiado! Cole no WhatsApp ou onde quiser para desafiar seus amigos.": ["Copied! Paste it on WhatsApp or anywhere to challenge your friends.", "¡Copiado! Pégalo en WhatsApp o donde quieras para desafiar a tus amigos."], "Copie o texto abaixo e envie para seus amigos:": ["Copy the text below and send it to your friends:", "Copia el texto de abajo y envíalo a tus amigos:"], "A versão completa é comprada dentro do app \"Jogo das Garrafas Coloridas\", baixado da Google Play.": ["The full version is bought inside the \"Jogo das Garrafas Coloridas\" app from Google Play.", "La versión completa se compra dentro de la app \"Jogo das Garrafas Coloridas\", descargada de Google Play."], "Não foi possível falar com a Google Play agora. Tente de novo.": ["Couldn't reach Google Play right now. Try again.", "No se pudo conectar con Google Play ahora. Intenta de nuevo."], "Não achamos a compra da versão completa nesta conta Google.": ["We couldn't find a full version purchase on this Google account.", "No encontramos la compra de la versión completa en esta cuenta de Google."], "A Google Play ainda não aprovou esse pagamento. Tente de novo mais tarde.": ["Google Play hasn't approved this payment yet. Try again later.", "Google Play aún no aprobó este pago. Intenta más tarde."], "Compra cancelada.": ["Purchase canceled.", "Compra cancelada."], "Não foi possível abrir a compra. Tente de novo.": ["Couldn't open the purchase. Try again.", "No se pudo abrir la compra. Intenta de nuevo."], "Confirmando a compra…": ["Confirming the purchase…", "Confirmando la compra…"], "Procurando sua compra…": ["Looking for your purchase…", "Buscando tu compra…"], "A Google Play ainda não aprovou o pagamento. Quando aprovar, toque em \"Já comprei: restaurar compra\".": ["Google Play hasn't approved the payment yet. When it does, tap \"Already bought: restore purchase\".", "Google Play aún no aprobó el pago. Cuando lo apruebe, toca \"Ya compré: restaurar compra\"."], "Liberar por {p}": ["Unlock for {p}", "Desbloquear por {p}"]};
+const T=(k,v)=>{let t=lang==='pt'?k:((DIC[k]||[])[lang==='en'?0:1]);if(t==null)t=k;if(v)t=t.replace(/\{(\w+)\}/g,(m,x)=>v[x]!=null?v[x]:m);return t};
+const tent=n=>T(n>1?'tentativas':'tentativa');
+const ORIG=new WeakMap(),FORA='script,style,#rows,#esc,#slots,#paleta,#recs,#legenda,#legenda2,#niveis,#msg,#banner,#cTotal,#cConta,#cCmp,#ofertaMsg,#copiado,#cronoT,#somTog,#cronoBtn,#idioma';
+function traduzPagina(){
+  document.documentElement.lang=LOC[lang];document.title=T('Jogo das Garrafas Coloridas');
+  const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>n.parentElement&&n.parentElement.closest(FORA)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT});
+  let n;while(n=w.nextNode()){if(!ORIG.has(n))ORIG.set(n,n.nodeValue);const o=ORIG.get(n),k=o.trim();if(!k)continue;n.nodeValue=o.match(/^\s*/)[0]+T(k)+o.match(/\s*$/)[0]}
+  document.querySelectorAll('[aria-label],[title]').forEach(el=>{if(el.closest('#rows,#esc,#slots,#paleta,#niveis,#somBtn,#idioma'))return;
+    ['aria-label','title'].forEach(a=>{if(!el.hasAttribute(a))return;const k='o'+a.replace('-','');if(el.dataset[k]==null)el.dataset[k]=el.getAttribute(a);el.setAttribute(a,T(el.dataset[k]))})});
+}
 const CORES=[
  ['Vermelho','#e53935'],['Azul','#1e63d6'],['Amarelo','#fdd835'],['Verde','#2e9e44'],
  ['Laranja','#fb8c00'],['Roxo','#8e44ad'],['Rosa','#f48fb1'],['Ciano','#26c6da'],
@@ -334,7 +351,7 @@ const PRESETS=[
  {n:'Mestre',pos:6,cor:10,ten:12,rep:true,modo:'contagem'},
  {n:'Insano',pos:8,cor:12,ten:15,rep:true,modo:'contagem'}];
 const $=id=>document.getElementById(id);
-const fmt=n=>n.toLocaleString('pt-BR');
+const fmt=n=>n.toLocaleString(LOC[lang]);
 const G=(c,cls='')=>`<svg class="gf ${cls}"${c?` style="--c:${c}"`:''} aria-hidden="true"><use href="#g"/></svg>`;
 const CAD='<svg class="cad" viewBox="0 0 12 14" aria-hidden="true"><path d="M3 6V4a3 3 0 0 1 6 0v2h1a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm1.5 0h3V4a1.5 1.5 0 0 0-3 0z"/></svg>';
 
@@ -376,7 +393,7 @@ function lerDesafio(h){
   const tp=m[8]==null||pl==='x'?null:+m[8];
   return{c,s,pl,tp};
 }
-const nomeNivel=c=>{const p=PRESETS.find(p=>BASE.every(k=>p[k]===c[k]));return p?p.n:'Personalizado'};
+const nomeNivel=c=>{const p=PRESETS.find(p=>BASE.every(k=>p[k]===c[k]));return T(p?p.n:'Personalizado')};
 
 const opts=(el,a,b,v)=>{el.innerHTML='';for(let i=a;i<=b;i++)el.add(new Option(i,i));el.value=v};
 opts($('fPos'),3,8,cfg.pos);opts($('fCor'),4,12,cfg.cor);opts($('fTen'),6,15,cfg.ten);
@@ -388,23 +405,23 @@ function total(c){if(c.rep)return c.cor**c.pos;if(c.pos>c.cor)return 0;let t=1;f
 function mostraConta(c){
   const t=total(c);
   $('cTotal').textContent=t?fmt(t):'—';
-  if(!t){$('cConta').textContent='Sem repetir cor, precisa ter pelo menos tantas cores quanto garrafas escondidas.';$('cCmp').textContent='';return}
+  if(!t){$('cConta').textContent=T('Sem repetir cor, precisa ter pelo menos tantas cores quanto garrafas escondidas.');$('cCmp').textContent='';return}
   $('cConta').textContent=c.rep
-    ?`São ${c.cor} cores possíveis em cada uma das ${c.pos} garrafas: ${Array(c.pos).fill(c.cor).join(' × ')} (arranjo com repetição).`
-    :`A 1ª garrafa pode ter ${c.cor} cores, a 2ª uma a menos, e assim por diante: ${Array.from({length:c.pos},(_,i)=>c.cor-i).join(' × ')} (arranjo de ${c.cor} cores tomadas ${c.pos} a ${c.pos}).`;
-  const r=t/360;$('cCmp').textContent=r>1.05?`É ${r>=10?fmt(Math.round(r)):r.toLocaleString('pt-BR',{maximumFractionDigits:1})} vezes mais que o nível Fácil (360).`:'Esse é o nível Fácil.';
+    ?T('São {c} cores possíveis em cada uma das {p} garrafas: {conta} (arranjo com repetição).',{c:c.cor,p:c.pos,conta:Array(c.pos).fill(c.cor).join(' × ')})
+    :T('A 1ª garrafa pode ter {c} cores, a 2ª uma a menos, e assim por diante: {conta} (arranjo de {c} cores tomadas {p} a {p}).',{c:c.cor,p:c.pos,conta:Array.from({length:c.pos},(_,i)=>c.cor-i).join(' × ')});
+  const r=t/360;$('cCmp').textContent=r>1.05?T('É {r} vezes mais que o nível Fácil (360).',{r:r>=10?fmt(Math.round(r)):r.toLocaleString(LOC[lang],{maximumFractionDigits:1})}):T('Esse é o nível Fácil.');
 }
 function marcaNiveis(){
-  document.querySelectorAll('#niveis button').forEach((b,i)=>{const p=PRESETS[i];b.setAttribute('aria-pressed',igual(nivelCfg(p),cfg));b.innerHTML=p.n+(!p.gratis&&!completa?CAD:'')});
+  document.querySelectorAll('#niveis button').forEach((b,i)=>{const p=PRESETS[i];b.setAttribute('aria-pressed',igual(nivelCfg(p),cfg));b.innerHTML=T(p.n)+(!p.gratis&&!completa?CAD:'')});
 }
 function formMudou(){const c=lerForm();mostraConta(c);$('aplicar').disabled=!completa||!total(c)}
 $('niveis').innerHTML=PRESETS.map((p,i)=>`<button data-i="${i}" aria-pressed="false">${p.n}</button>`).join('');
 $('niveis').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRESETS[b.dataset.i];
-  if(!p.gratis&&!completa)return mostrarOferta(`O nível ${p.n} faz parte da versão completa.`);
+  if(!p.gratis&&!completa)return mostrarOferta(T('O nível {n} faz parte da versão completa.',{n:T(p.n)}));
   toca('clique');const c=nivelCfg(p);preencheForm(c);usar(c)});
 ['fPos','fCor','fTen','fModo','fRep'].forEach(id=>$(id).addEventListener('change',formMudou));
-$('aplicar').addEventListener('click',()=>{const c=lerForm();if(!total(c))return;if(!completa&&!ehGratis(c))return mostrarOferta('Montar o próprio desafio faz parte da versão completa.');usar(c);$('trava').open=false;fechaMenu();scrollTo({top:0,behavior:'smooth'})});
-$('abrirConta').addEventListener('click',()=>{const a=$('conta').hidden;$('conta').hidden=!a;$('abrirConta').setAttribute('aria-expanded',a);$('abrirConta').textContent=a?'Esconder a conta':'Quantas ordens diferentes existem?'});
+$('aplicar').addEventListener('click',()=>{const c=lerForm();if(!total(c))return;if(!completa&&!ehGratis(c))return mostrarOferta(T('Montar o próprio desafio faz parte da versão completa.'));usar(c);$('trava').open=false;fechaMenu();scrollTo({top:0,behavior:'smooth'})});
+$('abrirConta').addEventListener('click',()=>{const a=$('conta').hidden;$('conta').hidden=!a;$('abrirConta').setAttribute('aria-expanded',a);$('abrirConta').textContent=T(a?'Esconder a conta':'Quantas ordens diferentes existem?')});
 function usar(c){sairDesafio();cfg={pos:c.pos,cor:c.cor,ten:c.ten,rep:c.rep,modo:c.modo};pref={...cfg};try{localStorage.setItem('garrafasCfg',JSON.stringify(cfg))}catch(e){}mostraConta(cfg);novo()}
 
 function novo(s){
@@ -420,7 +437,7 @@ function entrarDesafio(d){desafio=d;cfg={...d.c};mostraConta(cfg);novo(d.s)}
 function renderBanner(){
   const b=$('banner');if(!desafio){b.hidden=true;return}
   const pl=desafio.pl,c=desafio.c;
-  b.innerHTML=`<b>Desafio de um amigo · ${nomeNivel(c)}</b>`+(pl==='x'?'Seu amigo não conseguiu descobrir. Será que você consegue?':typeof pl==='number'?(desafio.tp!=null?`Seu amigo descobriu em ${fmtT(desafio.tp*1000)} (${pl} ${pl>1?'tentativas':'tentativa'}). Consegue ser mais rápido?`:`Seu amigo descobriu em ${pl} ${pl>1?'tentativas':'tentativa'}. Consegue em menos?`):'As mesmas garrafas escondidas que seu amigo jogou!');
+  b.innerHTML=`<b>${T('Desafio de um amigo · {n}',{n:nomeNivel(c)})}</b>`+(pl==='x'?T('Seu amigo não conseguiu descobrir. Será que você consegue?'):typeof pl==='number'?(desafio.tp!=null?T('Seu amigo descobriu em {t} ({n} {tent}). Consegue ser mais rápido?',{t:fmtT(desafio.tp*1000),n:pl,tent:tent(pl)}):T('Seu amigo descobriu em {n} {tent}. Consegue em menos?',{n:pl,tent:tent(pl)})):T('As mesmas garrafas escondidas que seu amigo jogou!'));
   b.hidden=false;
 }
 function mostraFim(){['slots','paleta','botoes'].forEach(id=>$(id).hidden=over);$('fim').hidden=!over;$('copiado').hidden=true;$('copiaTxt').hidden=true}
@@ -430,17 +447,17 @@ function textoDesafio(){
     if(cfg.modo==='posicao')return h.fb.map(x=>x==='certo'?'🟩':x==='lugar'?'🟧':'⬛').join('');
     const a=h.fb.filter(x=>x==='certo').length,b=h.fb.filter(x=>x==='lugar').length;return`🟩${a} 🟧${b}`});
   const link=location.origin+location.pathname+'#desafio-'+codigo(cfg,semente)+'-'+(venceu?hist.length+'-'+Math.floor(tempoAtual()/1000):'x');
-  return['Jogo das Garrafas Coloridas 🍾',
-    `Nível ${nomeNivel(cfg)} (${cfg.pos} garrafas, ${cfg.cor} cores)`,
-    venceu?`Descobri em ${fmtT(tempoAtual())}, com ${hist.length} de ${cfg.ten} tentativas!`:`Não consegui em ${cfg.ten} tentativas...`,
+  return[T('Jogo das Garrafas Coloridas')+' 🍾',
+    T('Nível {n} ({p} garrafas, {c} cores)',{n:nomeNivel(cfg),p:cfg.pos,c:cfg.cor}),
+    venceu?T('Descobri em {t}, com {n} de {m} tentativas!',{t:fmtT(tempoAtual()),n:hist.length,m:cfg.ten}):T('Não consegui em {m} tentativas...',{m:cfg.ten}),
     ...linhas,'',
-    venceu?'Duvido você ser mais rápido! Jogue as mesmas garrafas:':'Será que você consegue? Jogue as mesmas garrafas:',link].join('\n');
+    T(venceu?'Duvido você ser mais rápido! Jogue as mesmas garrafas:':'Será que você consegue? Jogue as mesmas garrafas:'),link].join('\n');
 }
 async function compartilhar(){
   const t=textoDesafio();
   if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e&&e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(t);$('copiado').textContent='Copiado! Cole no WhatsApp ou onde quiser para desafiar seus amigos.';$('copiado').hidden=false;return}catch(e){}
-  const a=$('copiaTxt');a.value=t;a.hidden=false;a.focus();a.select();$('copiado').textContent='Copie o texto abaixo e envie para seus amigos:';$('copiado').hidden=false;
+  try{await navigator.clipboard.writeText(t);$('copiado').textContent=T('Copiado! Cole no WhatsApp ou onde quiser para desafiar seus amigos.');$('copiado').hidden=false;return}catch(e){}
+  const a=$('copiaTxt');a.value=t;a.hidden=false;a.focus();a.select();$('copiado').textContent=T('Copie o texto abaixo e envie para seus amigos:');$('copiado').hidden=false;
 }
 $('compartilhar').addEventListener('click',compartilhar);
 $('novaPartida').addEventListener('click',()=>{sairDesafio();mostraConta(cfg);novo();document.querySelector('.quadro').scrollIntoView({behavior:'smooth',block:'start'})});
@@ -462,14 +479,14 @@ function render(){
   const p=pegSize(),R=$('rows').style;
   R.setProperty('--p',p+'px');R.setProperty('--g',gap(p)+'px');R.setProperty('--rg',Math.round(p*.45)+'px');
   const e=$('esc');e.style.setProperty('--p',p+'px');e.style.setProperty('--g',gap(p)+'px');
-  e.innerHTML=`<span class="tit">${over?'Eram estas!':'Escondidas'}</span><span class="pegs">${secret.map(c=>over?pino(CORES[c][1],''):pino('#7d8ca6','oculta')).join('')}</span>${anel()?'':'<span class="cont"></span>'}`;
+  e.innerHTML=`<span class="tit">${T(over?'Eram estas!':'Escondidas')}</span><span class="pegs">${secret.map(c=>over?pino(CORES[c][1],''):pino('#7d8ca6','oculta')).join('')}</span>${anel()?'':'<span class="cont"></span>'}`;
   let h='';const venceu=over&&hist.length&&hist[hist.length-1].fb.every(x=>x==='certo');
   for(let r=0;r<cfg.ten;r++){
     const t=hist[r];
     if(venceu&&r>=hist.length)break;
     const pegs=Array.from({length:cfg.pos},(_,i)=>{
       if(!t)return pino('','vazia');
-      const c=CORES[t.g[i]];return`<span class="pino ${anel()?t.fb[i]:''}" style="--i:${i}" title="${c[0]}">${G(c[1])}</span>`}).join('');
+      const c=CORES[t.g[i]];return`<span class="pino ${anel()?t.fb[i]:''}" style="--i:${i}" title="${T(c[0])}">${G(c[1])}</span>`}).join('');
     let cont='';
     if(!anel()){
       if(t){const a=t.fb.filter(x=>x==='certo').length,b=t.fb.filter(x=>x==='lugar').length;
@@ -481,16 +498,16 @@ function render(){
   $('rows').innerHTML=h;
   $('rows').parentElement.classList.toggle('vence',venceu);
   $('legenda').innerHTML=$('legenda2').innerHTML=anel()
-   ?`<li>${pino('#e53935','certo')}Cor certa no lugar certo</li><li>${pino('#1e63d6','lugar')}Cor certa no lugar errado</li><li>${pino('#fdd835','nao')}Essa cor não está escondida</li>`
-   :`<li><span class="pil" style="background:var(--quadro);color:#fff"><i class="ok">✓</i>2</span>Quantas cores estão no lugar certo</li><li><span class="pil" style="background:var(--quadro);color:#fff"><i class="an">!</i>1</span>Quantas cores estão no lugar errado</li><li class="nota">O resto são cores que não estão escondidas. A pista não diz qual garrafa é qual!</li>`;
+   ?`<li>${pino('#e53935','certo')}${T('Cor certa no lugar certo')}</li><li>${pino('#1e63d6','lugar')}${T('Cor certa no lugar errado')}</li><li>${pino('#fdd835','nao')}${T('Essa cor não está escondida')}</li>`
+   :`<li><span class="pil" style="background:var(--quadro);color:#fff"><i class="ok">✓</i>2</span>${T('Quantas cores estão no lugar certo')}</li><li><span class="pil" style="background:var(--quadro);color:#fff"><i class="an">!</i>1</span>${T('Quantas cores estão no lugar errado')}</li><li class="nota">${T('O resto são cores que não estão escondidas. A pista não diz qual garrafa é qual!')}</li>`;
   const cw=document.querySelector('.ctrl').clientWidth-20,porLinha=cfg.cor<=8?cfg.cor:Math.ceil(cfg.cor/2);
   $('slots').style.setProperty('--p',Math.max(24,Math.min(46,Math.floor(cw/cfg.pos/1.45)))+'px');
   $('paleta').style.setProperty('--p',Math.max(22,Math.min(34,Math.floor(cw/porLinha/1.6)))+'px');
   renderSlots();
-  $('paleta').innerHTML=CORES.slice(0,cfg.cor).map((c,i)=>`<button class="cor" data-c="${i}" aria-label="${c[0]}" title="${c[0]}">${G(c[1])}${i<9?`<b>${i+1}</b>`:''}</button>`).join('');
+  $('paleta').innerHTML=CORES.slice(0,cfg.cor).map((c,i)=>`<button class="cor" data-c="${i}" aria-label="${T(c[0])}" title="${T(c[0])}">${G(c[1])}${i<9?`<b>${i+1}</b>`:''}</button>`).join('');
 }
 function renderSlots(){
-  $('slots').innerHTML=cur.map((c,i)=>`<button class="slot${c==null?'':' cheia'}" data-i="${i}" style="--cor:${c==null?'#fff':CORES[c][1]}" aria-current="${i===act&&!over}" aria-label="Garrafa ${i+1}: ${c==null?'vazia':CORES[c][0]}">${G('var(--cor)')}</button>`).join('');
+  $('slots').innerHTML=cur.map((c,i)=>`<button class="slot${c==null?'':' cheia'}" data-i="${i}" style="--cor:${c==null?'#fff':CORES[c][1]}" aria-current="${i===act&&!over}" aria-label="${T('Garrafa {i}: {c}',{i:i+1,c:c==null?T('vazia'):T(CORES[c][0])})}">${G('var(--cor)')}</button>`).join('');
   $('verificar').disabled=over;
 }
 function escolher(c){
@@ -526,7 +543,7 @@ const SONS={
 function toca(n,...a){if(!somOn)return;try{SONS[n](...a)}catch(e){}}
 function vibra(p){if(somOn&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
 const ICONE_SOM={on:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',off:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9.5l5 5M22 9.5l-5 5"/>'};
-function aplicaSom(){$('somIc').innerHTML=somOn?ICONE_SOM.on:ICONE_SOM.off;$('somBtn').setAttribute('aria-pressed',somOn);$('somBtn').setAttribute('aria-label',somOn?'Desligar som':'Ligar som');$('somTog').innerHTML='Sons <b>'+(somOn?'Ligados':'Desligados')+'</b>';$('somTog').setAttribute('aria-pressed',somOn)}
+function aplicaSom(){$('somIc').innerHTML=somOn?ICONE_SOM.on:ICONE_SOM.off;$('somBtn').setAttribute('aria-pressed',somOn);$('somBtn').setAttribute('aria-label',T(somOn?'Desligar som':'Ligar som'));$('somTog').innerHTML=T('Sons')+' <b>'+T(somOn?'Ligados':'Desligados')+'</b>';$('somTog').setAttribute('aria-pressed',somOn)}
 function trocaSom(){somOn=!somOn;try{localStorage.setItem('garrafasSom',somOn?'1':'0')}catch(e){}aplicaSom();toca('clique')}
 $('somBtn').addEventListener('click',trocaSom);$('somTog').addEventListener('click',trocaSom);
 aplicaSom();
@@ -552,7 +569,7 @@ function mostraCrono(){$('cronoT').textContent=fmtT(tempoAtual())}
 function iniciaCrono(){if(rodando||over||tFim)return;t0=Date.now();rodando=true;clearInterval(tick);tick=setInterval(mostraCrono,250)}
 function paraCrono(){if(rodando){tFim=Date.now()-t0;rodando=false}clearInterval(tick);mostraCrono()}
 function zeraCrono(){rodando=false;clearInterval(tick);t0=0;tFim=0;mostraCrono()}
-function aplicaCrono(){$('cronoBox').hidden=cronoOculto;$('cronoBtn').innerHTML='Cronômetro <b>'+(cronoOculto?'Escondido':'Visível')+'</b>';$('cronoBtn').setAttribute('aria-pressed',!cronoOculto)}
+function aplicaCrono(){$('cronoBox').hidden=cronoOculto;$('cronoBtn').innerHTML=T('Cronômetro')+' <b>'+T(cronoOculto?'Escondido':'Visível')+'</b>';$('cronoBtn').setAttribute('aria-pressed',!cronoOculto)}
 $('cronoBtn').addEventListener('click',()=>{cronoOculto=!cronoOculto;try{localStorage.setItem('garrafasCronoOculto',cronoOculto?'1':'0')}catch(e){}aplicaCrono()});
 aplicaCrono();
 
@@ -561,7 +578,7 @@ let recs={},ultimoRec=null;
 try{recs=JSON.parse(localStorage.getItem('garrafasRecordes'))||{}}catch(e){recs={}}
 function registraRecorde(ms,n){
   const p=PRESETS.find(p=>BASE.every(k=>p[k]===cfg[k]));if(!p)return 0;
-  const lista=(recs[p.n]||[]).concat([{ms,n,d:new Date().toLocaleDateString('pt-BR')}]).sort((a,b)=>a.ms-b.ms||a.n-b.n);
+  const lista=(recs[p.n]||[]).concat([{ms,n,d:new Date().toLocaleDateString(LOC[lang])}]).sort((a,b)=>a.ms-b.ms||a.n-b.n);
   const pos=lista.findIndex(x=>x.ms===ms&&x.n===n)+1;
   recs[p.n]=lista.slice(0,5);try{localStorage.setItem('garrafasRecordes',JSON.stringify(recs))}catch(e){}
   ultimoRec=pos<=5?p.n:null;renderRecordes();return pos<=5?pos:0;
@@ -569,26 +586,27 @@ function registraRecorde(ms,n){
 function renderRecordes(){
   $('recs').innerHTML=PRESETS.map(p=>{
     const l=recs[p.n]||[],b=l[0],trava=!p.gratis&&!completa;
-    return`<li class="${b?'':'vazio'}${ultimoRec===p.n?' novo':''}"><span class="nv">${p.n}${trava&&!b?CAD:''}</span><span class="tp">${b?fmtT(b.ms):'—'}</span><span class="sub">${b?`${b.n} ${b.n>1?'tentativas':'tentativa'} · ${b.d}${l.length>1?` · 2º lugar: ${fmtT(l[1].ms)}`:''}`:trava?'Na versão completa':'Ainda sem recorde'}</span></li>`}).join('');
+    return`<li class="${b?'':'vazio'}${ultimoRec===p.n?' novo':''}"><span class="nv">${T(p.n)}${trava&&!b?CAD:''}</span><span class="tp">${b?fmtT(b.ms):'—'}</span><span class="sub">${b?`${b.n} ${tent(b.n)} · ${b.d}${l.length>1?T(' · 2º lugar: {t}',{t:fmtT(l[1].ms)}):''}`:T(trava?'Na versão completa':'Ainda sem recorde')}</span></li>`}).join('');
 }
 renderRecordes();
 
 function verificar(){
   if(over)return;
-  if(cur.some(x=>x==null)){toca('erro');return msg('Falta colocar cor em todas as garrafas!','err')}
-  if(!cfg.rep&&new Set(cur).size<cur.length){toca('erro');return msg('Neste nível não tem cor repetida. Troque uma garrafa!','err')}
+  if(cur.some(x=>x==null)){toca('erro');return msg(T('Falta colocar cor em todas as garrafas!'),'err')}
+  if(!cfg.rep&&new Set(cur).size<cur.length){toca('erro');return msg(T('Neste nível não tem cor repetida. Troque uma garrafa!'),'err')}
   const fb=avaliar(cur);hist.push({g:[...cur],fb});
   const ordem=anel()?fb:[...fb].sort((a,b)=>'certo lugar nao'.indexOf(a)-'certo lugar nao'.indexOf(b));
   toca('pistas',ordem);vibra(15);const depois=ordem.length*110+180;
   const n=hist.length,pl=desafio&&desafio.pl;
   if(fb.every(x=>x==='certo')){over=true;paraCrono();
     const ms=tempoAtual(),eu=fmtT(ms),tp=desafio&&desafio.tp;
-    let rec='';if(!desafio){const r=registraRecorde(ms,n);if(r===1)rec=' Novo recorde!';else if(r>1)rec=` É o seu ${r}º melhor tempo!`}
-    msg(typeof pl==='number'&&tp!=null?(Math.floor(ms/1000)<tp?`Você venceu o desafio! Fez em ${eu} e seu amigo em ${fmtT(tp*1000)}.`:Math.floor(ms/1000)===tp?`Empate! Vocês dois fizeram em ${eu}.`:`Você fez em ${eu}, mas seu amigo foi mais rápido (${fmtT(tp*1000)}). Tente de novo!`)
-      :typeof pl==='number'?(n<pl?`Você venceu o desafio! Descobriu em ${n} e seu amigo em ${pl}.`:n===pl?`Empate! Vocês dois descobriram em ${n}.`:`Você descobriu em ${n}, mas seu amigo foi melhor (${pl}). Tente outro!`)
-      :pl==='x'?`Você descobriu em ${eu} e seu amigo não conseguiu. Você venceu!`
-      :`Parabéns! Você descobriu em ${eu}, com ${n} ${n>1?'tentativas':'tentativa'}!${rec}`,'ok')}
-  else if(n>=cfg.ten){over=true;paraCrono();msg(typeof pl==='number'?`Acabaram as tentativas! Seu amigo venceu este desafio. Veja lá em cima a ordem escondida.`:'Acabaram as tentativas! Veja lá em cima a ordem escondida.','err')}
+    let rec='';if(!desafio){const r=registraRecorde(ms,n);if(r===1)rec=T(' Novo recorde!');else if(r>1)rec=T(' É o seu {r}º melhor tempo!',{r})}
+    const am=tp!=null?fmtT(tp*1000):'';
+    msg(typeof pl==='number'&&tp!=null?(Math.floor(ms/1000)<tp?T('Você venceu o desafio! Fez em {t} e seu amigo em {a}.',{t:eu,a:am}):Math.floor(ms/1000)===tp?T('Empate! Vocês dois fizeram em {t}.',{t:eu}):T('Você fez em {t}, mas seu amigo foi mais rápido ({a}). Tente de novo!',{t:eu,a:am}))
+      :typeof pl==='number'?(n<pl?T('Você venceu o desafio! Descobriu em {n} e seu amigo em {a}.',{n,a:pl}):n===pl?T('Empate! Vocês dois descobriram em {n}.',{n}):T('Você descobriu em {n}, mas seu amigo foi melhor ({a}). Tente outro!',{n,a:pl}))
+      :pl==='x'?T('Você descobriu em {t} e seu amigo não conseguiu. Você venceu!',{t:eu})
+      :T('Parabéns! Você descobriu em {t}, com {n} {tent}!',{t:eu,n,tent:tent(n)})+rec,'ok')}
+  else if(n>=cfg.ten){over=true;paraCrono();msg(T(typeof pl==='number'?'Acabaram as tentativas! Seu amigo venceu este desafio. Veja lá em cima a ordem escondida.':'Acabaram as tentativas! Veja lá em cima a ordem escondida.'),'err')}
   else{cur=Array(cfg.pos).fill(null);act=0;msg('')}
   if(over){cur=Array(cfg.pos).fill(null);mostraFim();contaPartida();const v=fb.every(x=>x==='certo');setTimeout(()=>{toca(v?'vence':'perde');if(v)vibra([40,60,40])},depois)}
   animar=true;render();animar=false;
@@ -631,25 +649,25 @@ async function confirmar(token){
   }catch(e){return null}
 }
 async function conferirCompras(avisar){
-  if(!loja){if(avisar)ofertaMsg('A versão completa é comprada dentro do app "Jogo das Garrafas Coloridas", baixado da Google Play.');return}
+  if(!loja){if(avisar)ofertaMsg(T('A versão completa é comprada dentro do app "Jogo das Garrafas Coloridas", baixado da Google Play.'));return}
   let lista;
-  try{lista=await loja.listPurchases()}catch(e){if(avisar)ofertaMsg('Não foi possível falar com a Google Play agora. Tente de novo.');return}
+  try{lista=await loja.listPurchases()}catch(e){if(avisar)ofertaMsg(T('Não foi possível falar com a Google Play agora. Tente de novo.'));return}
   const c=lista.find(x=>x.itemId===SKU);
-  if(!c){setCompleta(false);if(avisar)ofertaMsg('Não achamos a compra da versão completa nesta conta Google.');return}
+  if(!c){setCompleta(false);if(avisar)ofertaMsg(T('Não achamos a compra da versão completa nesta conta Google.'));return}
   const ok=await confirmar(c.purchaseToken);
-  if(ok===false){setCompleta(false);if(avisar)ofertaMsg('A Google Play ainda não aprovou esse pagamento. Tente de novo mais tarde.');return}
+  if(ok===false){setCompleta(false);if(avisar)ofertaMsg(T('A Google Play ainda não aprovou esse pagamento. Tente de novo mais tarde.'));return}
   setCompleta(true);if(avisar)ofertaMsg('');
 }
 async function comprar(){
-  if(!loja)return ofertaMsg('A versão completa é comprada dentro do app "Jogo das Garrafas Coloridas", baixado da Google Play.');
+  if(!loja)return ofertaMsg(T('A versão completa é comprada dentro do app "Jogo das Garrafas Coloridas", baixado da Google Play.'));
   let resp;
   try{
     const req=new PaymentRequest([{supportedMethods:'https://play.google.com/billing',data:{sku:SKU}}],{total:{label:'Total',amount:{currency:'BRL',value:'15.00'}}});
     resp=await req.show();
-  }catch(e){return ofertaMsg(e&&e.name==='AbortError'?'Compra cancelada.':'Não foi possível abrir a compra. Tente de novo.')}
-  ofertaMsg('Confirmando a compra…');
+  }catch(e){return ofertaMsg(T(e&&e.name==='AbortError'?'Compra cancelada.':'Não foi possível abrir a compra. Tente de novo.'))}
+  ofertaMsg(T('Confirmando a compra…'));
   const ok=await confirmar(resp.details.purchaseToken);
-  if(ok===false){try{await resp.complete('fail')}catch(e){}return ofertaMsg('A Google Play ainda não aprovou o pagamento. Quando aprovar, toque em "Já comprei: restaurar compra".')}
+  if(ok===false){try{await resp.complete('fail')}catch(e){}return ofertaMsg(T('A Google Play ainda não aprovou o pagamento. Quando aprovar, toque em "Já comprei: restaurar compra".'))}
   try{await resp.complete('success')}catch(e){}
   setCompleta(true);ofertaMsg('');
   if(ok===null)setTimeout(()=>conferirCompras(false),20000);
@@ -657,7 +675,7 @@ async function comprar(){
 async function iniciarLoja(){
   if(!('getDigitalGoodsService' in window))return;
   try{loja=await window.getDigitalGoodsService('https://play.google.com/billing')}catch(e){loja=null;return}
-  try{const d=await loja.getDetails([SKU]);if(d&&d[0]){const p=d[0].price,t='Liberar por '+new Intl.NumberFormat('pt-BR',{style:'currency',currency:p.currency}).format(p.value);$('comprar').textContent=t;$('promoComprar').textContent=t}}catch(e){}
+  try{const d=await loja.getDetails([SKU]);if(d&&d[0]){const p=d[0].price,t=T('Liberar por {p}',{p:new Intl.NumberFormat(LOC[lang],{style:'currency',currency:p.currency}).format(p.value)});$('comprar').textContent=t;$('promoComprar').textContent=t}}catch(e){}
   await conferirCompras(false);
 }
 // A cada 3 partidas terminadas na versão grátis, mostra a janela com os destaques da versão completa.
@@ -675,10 +693,15 @@ function abrirPromo(){const d=$('promo');if(completa||d.open)return;try{d.showMo
 function fecharPromo(){const d=$('promo');try{d.close()}catch(e){d.removeAttribute('open')}}
 $('promoFechar').addEventListener('click',fecharPromo);
 $('promo').addEventListener('click',e=>{if(e.target===$('promo'))fecharPromo()});
-$('promoComprar').addEventListener('click',()=>{fecharPromo();if(loja)comprar();else mostrarOferta('A versão completa é comprada dentro do app "Jogo das Garrafas Coloridas", baixado da Google Play.')});
+$('promoComprar').addEventListener('click',()=>{fecharPromo();if(loja)comprar();else mostrarOferta(T('A versão completa é comprada dentro do app "Jogo das Garrafas Coloridas", baixado da Google Play.'))});
 $('comprar').addEventListener('click',comprar);
 
-$('restaurar').addEventListener('click',()=>{ofertaMsg('Procurando sua compra…');conferirCompras(true)});
+$('restaurar').addEventListener('click',()=>{ofertaMsg(T('Procurando sua compra…'));conferirCompras(true)});
+traduzPagina();
+$('idioma').innerHTML=IDIOMAS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('');$('idioma').value=lang;
+$('idioma').addEventListener('change',e=>{lang=e.target.value;try{localStorage.setItem('garrafasIdioma',lang)}catch(_){}
+  traduzPagina();aplicaSom();aplicaCrono();renderRecordes();renderBanner();mostraConta(cfg);marcaNiveis();render();msg('');
+  $('abrirConta').textContent=T($('conta').hidden?'Quantas ordens diferentes existem?':'Esconder a conta')});
 $('faixaTeste').hidden=!TESTE_LIBERADO;
 mostraConta(cfg);
 renderTrava();
