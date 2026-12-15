@@ -2,7 +2,7 @@
       "relation": ["delegate_permission/common.handle_all_urls"],
       "target": {
         "namespace": "android_app",
-        "package_name": "io.github.romeupupo.twa",
+        "package_name": "com.romeupupo.garcoloridas",
         "sha256_cert_fingerprints": ["D2:B5:1D:27:B5:0B:AC:43:B8:67:4B:A5:E2:2D:2B:33:53:B9:15:4E:7B:AB:F4:EB:A2:B5:5B:9A:70:46:DA:CE"]
       }
     }]
